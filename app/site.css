@@ -2,6 +2,7 @@
 body{margin:0;background:#FBF8F1}
 a{color:#983154}a:hover{color:#123C69}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #4F7FB3;outline-offset:2px}
+#privacy a:focus-visible,#download a:focus-visible,#privacy button:focus-visible,#download button:focus-visible{outline-color:#E3C98A}
 .vt{writing-mode:vertical-rl;white-space:nowrap}
 summary{cursor:pointer}
 html{scroll-behavior:smooth}
