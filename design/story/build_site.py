@@ -37,6 +37,29 @@ def faq_html(cls=''):
     items = ''.join('<details class="q"><summary>%s</summary><p>%s</p></details>' % qa for qa in FAQ)
     return '<section class="faq %s" aria-labelledby="faq-h"><h2 id="faq-h">Questions parents ask.</h2>%s</section>' % (cls, items)
 MORE = '<p class="more g"><a href="/how-it-works">See everything inside Cleophis</a></p>'
+
+# the founder, in his own words, signed in the tutor's blue hand
+def signature(text='Patrick Jackson', size=30):
+    from HersheyFonts import HersheyFonts
+    f = HersheyFonts(); f.load_default_font('scripts'); f.normalize_rendering(size)
+    paths, xs, ys = [], [], []
+    for stroke in f.strokes_for_text(text):
+        pts = []
+        for sx, sy in stroke:
+            px, py = 4 + sx + 0.14 * sy, size + 4 - sy
+            pts.append('%.1f %.1f' % (px, py)); xs.append(px); ys.append(py)
+        paths.append('M' + ' L'.join(pts))
+    w, h = max(xs) + 6, max(ys) + 10
+    flourish = 'M%.1f %.1f q %.1f 7 %.1f 1' % (8, h - 5, w * .45, w * .8)
+    return ('<svg class="sig" role="img" aria-label="Signed, Patrick Jackson" width="%d" height="%d" viewBox="0 0 %.1f %.1f">'
+            '<path d="%s %s" style="fill:none;stroke:#123C69;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"></path></svg>') % (round(w), round(h), w, h, ' '.join(paths), flourish)
+FOUNDER = ('<section class="founder g" aria-labelledby="founder-h"><h2 id="founder-h">Built by a teacher.</h2>'
+           '<blockquote><p>I have taught and tutored students from kindergarten to age 77, and I have seen what extra one-on-one help does for a student. '
+           'I have also watched children&#8217;s privacy get traded away to provide it. Cleophis is that extra help without the trade.</p></blockquote>'
+           + signature() +
+           '<p class="who">Patrick Jackson, founder. Ten years in the classroom, five years of private tutoring, and a former U.S. military IT lead. '
+           'He built the offline tutor himself.</p>'
+           '<p class="more"><a href="/how-it-works#h-who">More about who built it</a></p></section>')
 LINKS = [('Download', '/download'), ('How it works', '/how-it-works'), ('Feedback', '/feedback'), ('Privacy', '/privacy'),
          ('For co-ops', '/co-ops'), ('For investors', '/investors'), ('Have a code?', '/download#code'), ('Contact: hello@cleophis.com', 'mailto:hello@cleophis.com')]
 
@@ -80,7 +103,7 @@ tail = tail.replace('<a class="btn" href="https://cleophis.com/download">Downloa
                     '<a class="btn" href="/download">Download for Windows</a><span>%s</span>' % PRICE_CTA_NOTE)
 note = '<p class="note g" data-a="note">After the first 100 families, Cleophis is $10 a month, everything included. A human tutor runs about $60 an hour.</p>'
 assert note in tail
-tail = tail.replace(note, note + MORE.replace('class="more g"', 'class="more g" data-a="note"') + faq_html('g'))
+tail = tail.replace(note, note + MORE.replace('class="more g"', 'class="more g" data-a="note"') + FOUNDER + faq_html('g'))
 tail = re.sub(r'<nav aria-label="Footer" class="fl">.*?</nav>',
               '<nav aria-label="Footer" class="fl">%s</nav>' % ''.join('<a class="g" data-a="fl" href="%s">%s</a>' % (h, t) for t, h in LINKS), tail, flags=re.S)
 tail = tail.replace('</div></main>', '</div>')   # the page supplies <main>
@@ -100,7 +123,7 @@ body = body.replace('href="https://cleophis.com/download">Download for Windows</
 body = body.replace('https://cleophis.com/download', '/download')
 pnote = '<p class="note g">After the first 100 families, Cleophis is $10 a month, everything included. A human tutor runs about $60 an hour.</p>'
 assert pnote in body
-body = body.replace(pnote, pnote + MORE + faq_html('g blk-in'))
+body = body.replace(pnote, pnote + MORE + FOUNDER.replace('class="founder g"', 'class="founder g blk-in"') + faq_html('g blk-in'))
 body = body.replace('<main id="top">', '<div id="top" class="story-root">').replace('</main>', '</div>')
 assert CTA_NOTE in body and PRICE_CTA_NOTE in body and 'cleophis.com/' not in body.replace('hello@cleophis.com', '')
 
@@ -110,6 +133,8 @@ assert not hexlike, hexlike
 def pre_html(h):
     for i in ids:
         h = h.replace('id="%s"' % i, 'id="m-%s"' % i).replace('url(#%s)' % i, 'url(#m-%s)' % i).replace('href="#%s"' % i, 'href="#m-%s"' % i)
+        for attr in ('aria-labelledby', 'aria-describedby', 'aria-controls', 'for'):
+            h = h.replace('%s="%s"' % (attr, i), '%s="m-%s"' % (attr, i))
     return h
 def pre_code(c):
     for i in ids:
@@ -118,6 +143,7 @@ def pre_code(c):
     return c
 MOB_HTML = pre_html(body)
 assert 'id="faq-h"' not in MOB_HTML and 'id="m-faq-h"' in MOB_HTML
+assert not re.search(r'(aria-labelledby|aria-describedby|aria-controls|for)="(?!m-)', MOB_HTML), 'unprefixed reference in phone markup'
 MOB_CSS = pre_code(P.CSS)
 MOB_JS = pre_code(P.JS)
 
@@ -165,6 +191,13 @@ def scope_css(css, scope):
 
 DESK_CSS_RAW = (D['CSS'] + D['CSS2']).replace('.txt h2', '.txt h1,.txt h2')
 FAQ_CSS = '''
+.founder{margin-top:56px;position:relative;z-index:2}
+.founder h2{margin:0 0 12px;font:500 34px/1.1 'Cormorant Garamond',Georgia,serif}
+.founder blockquote{margin:0;padding:0 0 0 16px;border-left:2px solid #8A6136}
+.founder blockquote p{margin:0;font:italic 500 21px/1.4 'Cormorant Garamond',Georgia,serif;color:#1C1814}
+.founder .sig{display:block;margin:14px 0 0 12px;max-width:100%;height:auto}
+.founder .who{margin:10px 0 0;font-size:16px;line-height:1.5;color:#3B332B}
+.founder .more{margin-top:10px}
 .faq{margin-top:56px}
 .faq h2{margin:0 0 14px;font:500 34px/1.1 'Cormorant Garamond',Georgia,serif}
 .faq .q{border-top:1px solid rgba(138,97,54,.45)}
