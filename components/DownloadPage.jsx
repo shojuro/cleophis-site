@@ -167,13 +167,6 @@ export default function DownloadPage() {
               price is applied automatically when you subscribe in the app.
             </p>
           </div>
-          <div className="dl-card">
-            <h2>30-day money-back promise</h2>
-            <p>
-              If Cleophis is not right for your family in the first 30 days, write to{' '}
-              <a href="mailto:hello@cleophis.com">hello@cleophis.com</a> and we refund you.
-            </p>
-          </div>
           <div id="code" className="dl-card">
             <h2>Have an access code?</h2>
             <p>
