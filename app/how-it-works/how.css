@@ -1,0 +1,53 @@
+/* /how-it-works, in the Golgi-stain look of the homepage. Scoped under .hw. */
+html:has(.hw) body{margin:0;background:#E8D3A8}
+.hw{--g:#E8D3A8;--ink:#1C1814;--ink2:#3B332B;--sep:#8A6136;--lap:#123C69;--cream:#F3E6C8;min-height:100svh;background:var(--g);color:var(--ink);font:17px/1.6 'Source Sans 3',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.hw *,.hw *::before,.hw *::after{box-sizing:border-box}
+.hw a{color:var(--ink);text-underline-offset:3px;text-decoration-color:rgba(28,24,20,.35)}
+.hw a:hover{color:var(--lap)}
+.hw a:focus-visible{outline:3px solid var(--lap);outline-offset:2px}
+.hw-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;max-width:1120px;margin:0 auto}
+.hw-brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:600 21px 'Source Serif 4',Georgia,serif}
+.hw-brand svg{width:30px;height:30px}
+.hw-nav{display:flex;align-items:center;gap:18px;font-size:16px}
+.hw-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:4px;background:var(--lap);color:var(--cream)!important;font-weight:600;text-decoration:none}
+.hw-btn:hover{background:#0c2c4f}
+.hw main{max-width:760px;margin:0 auto;padding:0 20px}
+.hw h1,.hw h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;letter-spacing:-.005em;text-wrap:balance}
+.hw h1{font-size:clamp(44px,9vw,76px);line-height:1}
+.hw h2{font-size:clamp(32px,6vw,46px);line-height:1.05}
+.hw h3{margin:0;font:600 18px/1.3 'Source Sans 3',system-ui,sans-serif}
+.hw p{margin:14px 0 0;color:var(--ink2);text-wrap:pretty}
+.hw-hero{position:relative;padding:48px 0 12px}
+.hw-plate{position:absolute;right:-120px;top:-40px;width:360px;height:auto;opacity:.32;pointer-events:none;z-index:0}
+.hw-hero h1,.hw-hero p{position:relative;z-index:1}
+.hw-lede{font-size:19px;max-width:34em}
+.hw-sec{padding:56px 0 0;border-top:0}
+.hw-sec + .hw-sec{margin-top:8px}
+.hw-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:22px}
+.hw-card{padding:18px 20px;background:#EFDDB6;border:1.5px solid rgba(18,60,105,.6);border-radius:6px}
+.hw-card p{margin:4px 0 0;font:500 24px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.hw-dim{background:transparent;border-color:rgba(138,97,54,.45)}
+.hw-dim p{color:var(--ink2)}
+.hw-k{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sep)}
+.hw-card:not(.hw-dim) .hw-k{color:var(--lap)}
+.hw-proof{font:italic 500 24px/1.3 'Cormorant Garamond',Georgia,serif!important;color:var(--ink)!important;margin-top:20px!important}
+.hw-small{font-size:15px}
+.hw-grid{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px 28px}
+.hw-grid li{padding-top:14px;border-top:1px solid rgba(138,97,54,.45)}
+.hw-grid p{margin-top:6px;font-size:16px}
+.hw-shelf{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.hw-shelf li{display:grid;grid-template-columns:14px auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 16px 10px 10px;border:1px solid rgba(138,97,54,.45);border-radius:6px;opacity:.75}
+.hw-shelf li.on{opacity:1;border-color:var(--lap);background:#EFDDB6}
+.hw-spine{grid-row:1/3;width:14px;height:40px;border-radius:2px;box-shadow:inset -3px 0 0 rgba(0,0,0,.2)}
+.hw-st{font:600 17px/1.2 'Source Serif 4',Georgia,serif}
+.hw-ss{font-size:13px;color:var(--ink2)}
+.hw-cred{margin:20px 0 0;display:grid;gap:14px}
+.hw-cred div{padding-left:14px;border-left:2px solid var(--sep)}
+.hw-cred dt{font-weight:600}
+.hw-cred dd{margin:2px 0 0;color:var(--ink2);font-size:16px}
+.hw-cta{margin:64px 0 0;padding:28px 24px;background:#EFDDB6;border:1.6px solid var(--lap);border-radius:6px}
+.hw-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:20px}
+.hw-actions a:not(.hw-btn){font-weight:600;color:var(--lap)}
+.hw-foot{max-width:760px;margin:0 auto;padding:72px 20px 48px}
+.hw-foot nav{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:16px}
+@media (min-width:700px){.hw-top{padding:22px 32px}.hw main,.hw-foot{padding-left:32px;padding-right:32px}.hw-plate{right:-160px;top:-30px;width:420px;opacity:.5}}
