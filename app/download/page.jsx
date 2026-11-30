@@ -1,4 +1,5 @@
-import '../site.css';
+import '../fonts.css';
+import './download.css';
 import DownloadPage from '../../components/DownloadPage';
 
 export const metadata = {
