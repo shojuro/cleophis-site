@@ -1,0 +1,23 @@
+/* Page not found, in the Golgi-stain look of the homepage. Scoped under .nf. */
+html:has(.nf) body{margin:0;background:#E8D3A8}
+.nf{--ink:#1C1814;--ink2:#3B332B;--lap:#123C69;--lap-d:#0c2c4f;--cream:#F3E6C8;--rule:rgba(138,97,54,.38);min-height:100svh;display:flex;flex-direction:column;background:#E8D3A8;color:var(--ink);font:17px/1.6 'Source Sans 3',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.nf *,.nf *::before,.nf *::after{box-sizing:border-box}
+.nf a{color:var(--lap);text-underline-offset:3px}
+.nf a:focus-visible{outline:3px solid var(--lap);outline-offset:2px}
+.nf p{margin:0}
+.nf-top{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:1120px;margin:0 auto;padding:16px 20px}
+.nf-brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;text-decoration:none;font:600 21px 'Source Serif 4',Georgia,serif;color:var(--ink)!important}
+.nf-brand svg{width:30px;height:30px}
+.nf-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:4px;background:var(--lap);color:var(--cream)!important;font-weight:600;text-decoration:none}
+.nf-btn:hover{background:var(--lap-d)}
+.nf-main{position:relative;flex:1;width:100%;max-width:720px;margin:0 auto;padding:48px 20px 72px;display:flex;flex-direction:column;gap:18px}
+.nf-plate{position:absolute;right:-150px;top:-20px;width:400px;height:auto;opacity:.35;pointer-events:none}
+.nf-code{position:relative;font:600 18px 'Source Serif 4',Georgia,serif;color:var(--lap);letter-spacing:.08em}
+.nf h1{position:relative;margin:0;font:500 clamp(42px,8vw,68px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.005em;text-wrap:balance}
+.nf-lede{position:relative;font-size:19px;color:var(--ink2);max-width:32em}
+.nf-places{position:relative;list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rule)}
+.nf-places li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.nf-places a{font:600 19px 'Source Serif 4',Georgia,serif;min-width:9.5em}
+.nf-places span{color:var(--ink2);font-size:16px}
+.nf-small{position:relative;font-size:15px;color:var(--ink2)}
+@media (min-width:700px){.nf-top{padding:22px 32px}.nf-main{padding:80px 32px 96px}}

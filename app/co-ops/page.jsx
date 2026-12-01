@@ -1,8 +1,9 @@
-import '../site.css';
+import '../fonts.css';
+import './coops.css';
 import CoopsPage from '../../components/CoopsPage';
 
 export const metadata = {
-  title: 'Cleophis for Homeschool Co-ops',
+  title: 'For homeschool co-ops · Cleophis',
   description: 'Bring Cleophis to your co-op: an offline tutor on each family’s own computer, with group pilots this season.',
 };
 

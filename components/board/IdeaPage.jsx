@@ -280,7 +280,7 @@ export default function IdeaPage() {
           return (
             <div key={c.id} className={'bd-comment' + (cPending ? ' bd-pending' : panel === 'c-remove-' + c.id ? ' bd-asking' : '')} style={cPending || panel === 'c-remove-' + c.id ? { padding: 14, borderRadius: 12 } : undefined}>
               <div className="bd-row bd-muted">
-                <strong style={{ color: '#1E2A3A' }}>{c.author?.handle || 'Former member'}</strong>
+                <strong style={{ color: 'var(--ink)' }}>{c.author?.handle || 'Former member'}</strong>
                 {c.is_team && <span className="bd-pill team">Cleophis team</span>}
                 <span>{when(c.created_at)}</span>
                 {cPending && <Countdown until={c.removed_at} />}
@@ -325,7 +325,7 @@ export default function IdeaPage() {
         })}
 
         {open && canPost && (
-          <form className="bd-stack" onSubmit={comment} noValidate style={{ borderTop: '1px solid #E0D8C8', paddingTop: 16 }}>
+          <form className="bd-stack" onSubmit={comment} noValidate style={{ borderTop: '1px solid var(--rule)', paddingTop: 16 }}>
             {idea.amendment && <p className="bd-muted">Before you reply: the author amended this idea. <a href="#amendment" onClick={() => setAmendOpen(true)}>Read the amendment</a></p>}
             <div className="bd-field">
               <label htmlFor="cm">Add a comment</label>

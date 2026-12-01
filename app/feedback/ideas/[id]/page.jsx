@@ -1,4 +1,4 @@
-import '../../../site.css';
+import '../../../fonts.css';
 import '../../../board.css';
 import IdeaPage from '../../../../components/board/IdeaPage';
 
