@@ -1,6 +1,7 @@
-import '../site.css';
+import '../fonts.css';
 import '../board.css';
-import Chrome from '../../components/board/Chrome';
+import './privacy.css';
+import BrandMark from '../../components/BrandMark';
 import StaysDemo from '../../components/board/StaysDemo';
 
 export const metadata = {
@@ -66,110 +67,220 @@ const MODERATION = [
   'A status of Planned or In progress is our honest intention, not a promise or a date.',
 ];
 
-function List({ items }) {
+const CONTENTS = [
+  ['short', 'The short version'],
+  ['stays', 'What stays on your device'],
+  ['collect', 'What we collect'],
+  ['never', 'What we do not do'],
+  ['helpers', 'Companies that help us'],
+  ['children', 'Children'],
+  ['choices', 'Your choices'],
+  ['safe', 'Keeping it safe'],
+  ['board-rules', 'Board rules'],
+  ['contact', 'Changes and contact'],
+];
+
+const LINKS = [
+  ['Download', '/download'],
+  ['How it works', '/how-it-works'],
+  ['Feedback', '/feedback'],
+  ['For co-ops', '/co-ops'],
+  ['For investors', '/investors'],
+  ['Contact: hello@cleophis.com', 'mailto:hello@cleophis.com'],
+];
+
+function List({ items, mark = 'dot' }) {
   return (
-    <ul style={{ margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {items.map((t) => (<li key={t}>{t}</li>))}
+    <ul className={'pv-list pv-' + mark}>
+      {items.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
     </ul>
   );
 }
 
 export default function PrivacyPage() {
   return (
-    <Chrome session={null}>
-      <div className="bd-stack" style={{ gap: 8, maxWidth: 820 }}>
-        <span className="bd-eyebrow">Privacy and board rules</span>
-        <h1>What we collect, and what never leaves your device.</h1>
-        <p className="bd-muted">Effective {EFFECTIVE} · Cleophis Inc.</p>
-      </div>
+    <div className="pv">
+      <header className="pv-top">
+        <a className="pv-brand" href="/">
+          <BrandMark />
+          <span>Cleophis</span>
+        </a>
+        <nav aria-label="Main" className="pv-nav">
+          <a href="/how-it-works">How it works</a>
+          <a href="/privacy" aria-current="page">
+            Privacy
+          </a>
+          <a href="/#get">Pricing</a>
+          <a className="pv-btn" href="/download">
+            Download
+          </a>
+        </nav>
+      </header>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>The short version</h2>
-        <List items={[
-          'Private: the tutor, your family’s conversations with it, and the materials you give it. These stay on your device. We cannot see them, because they are never sent to us.',
-          'Public: the feedback board. It is a community space, and what you choose to post there is meant to be seen by other families and by us.',
-          'In between is the little we need to run your account and subscription, listed in full below. We do not sell your information, show ads, or track you.',
-        ]} />
-      </section>
+      <main className="pv-main">
+        <img className="pv-plate" src="/home/plate.svg" alt="" width="420" height="460" />
+        <div className="pv-head">
+          <h1>What we collect, and what never leaves your device.</h1>
+          <p className="pv-meta">
+            Privacy and board rules · Effective {EFFECTIVE} · Cleophis Inc.
+          </p>
+        </div>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>What stays on your device</h2>
-        <p>The tutor runs on your own computer or phone. These are stored there and are never sent to Cleophis or anyone else:</p>
-        <List items={STAYS} />
-        <p>You can check this yourself: turn off your Wi-Fi and the tutor keeps working.</p>
-      </section>
+        <nav className="pv-toc" aria-label="On this page">
+          {CONTENTS.map(([id, t]) => (
+            <a key={id} href={'#' + id}>
+              {t}
+            </a>
+          ))}
+        </nav>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>What we collect, and why</h2>
-        {COLLECT.map(([what, detail, why]) => (
-          <div key={what} className="bd-stack" style={{ gap: 4, paddingTop: 14, borderTop: '1px solid #E0D8C8' }}>
-            <h3>{what}</h3>
-            <p>{detail}</p>
-            <p className="bd-muted">Why: {why}</p>
-          </div>
-        ))}
-      </section>
+        <section id="short" className="pv-short" aria-labelledby="h-short">
+          <h2 id="h-short">The short version</h2>
+          <List
+            items={[
+              'Private: the tutor, your family’s conversations with it, and the materials you give it. These stay on your device. We cannot see them, because they are never sent to us.',
+              'Public: the feedback board. It is a community space, and what you choose to post there is meant to be seen by other families and by us.',
+              'In between is the little we need to run your account and subscription, listed in full below. We do not sell your information, show ads, or track you.',
+            ]}
+          />
+        </section>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>What we do not do</h2>
-        <List items={NEVER} />
-      </section>
+        <section id="stays" className="pv-sec" aria-labelledby="h-stays">
+          <h2 id="h-stays">What stays on your device</h2>
+          <p>
+            The tutor runs on your own computer or phone. These are stored there and are never sent to Cleophis or
+            anyone else:
+          </p>
+          <List items={STAYS} mark="check" />
+          <p className="pv-proof">You can check this yourself: turn off your Wi-Fi and the tutor keeps working.</p>
+        </section>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>Companies that help us run Cleophis</h2>
-        <p>We share information only with the services we need to operate, and only what each one needs:</p>
-        <ul style={{ margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {HELPERS.map(([name, job]) => (<li key={name}><strong>{name}</strong>: {job}</li>))}
-        </ul>
-        <p>We may also disclose information if the law requires it.</p>
-      </section>
+        <section id="collect" className="pv-sec" aria-labelledby="h-collect">
+          <h2 id="h-collect">What we collect, and why</h2>
+          <dl className="pv-collect">
+            {COLLECT.map(([what, detail, why]) => (
+              <div key={what}>
+                <dt>{what}</dt>
+                <dd>
+                  <p>{detail}</p>
+                  <p className="pv-why">Why: {why}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>Children</h2>
-        <p>Cleophis accounts are for adults aged 18 or older. Students use the tutor on a family device under a parent’s or guardian’s account, and nothing a student types is sent to us.</p>
-        <p>We do not knowingly collect personal information from children under 13. The feedback board is for adults only. If you believe a child has given us personal information, write to <a href="mailto:hello@cleophis.com">hello@cleophis.com</a> and we will delete it.</p>
-      </section>
+        <section id="never" className="pv-sec" aria-labelledby="h-never">
+          <h2 id="h-never">What we do not do</h2>
+          <List items={NEVER} mark="no" />
+        </section>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>Your choices</h2>
-        <List items={[
-          'See and download what the feedback board holds about you, or leave the board, from your account page.',
-          'Change your handle or password from your account page.',
-          'Cancel your subscription from inside the app.',
-          'Delete your whole account by writing to hello@cleophis.com. We delete it as soon as we receive the request. Two things remain: records we must keep by law, such as payment records, and what you posted on the public board, as the board rules explain.',
-          'Ask us what we hold about you, or to correct it, at the same address.',
-        ]} />
-      </section>
+        <section id="helpers" className="pv-sec" aria-labelledby="h-helpers">
+          <h2 id="h-helpers">Companies that help us run Cleophis</h2>
+          <p>We share information only with the services we need to operate, and only what each one needs:</p>
+          <ul className="pv-helpers">
+            {HELPERS.map(([name, job]) => (
+              <li key={name}>
+                <strong>{name}</strong>
+                <span>{job}</span>
+              </li>
+            ))}
+          </ul>
+          <p>We may also disclose information if the law requires it.</p>
+        </section>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>Keeping it safe</h2>
-        <p>Connections to our services are encrypted. Our database is set up so that each account can read only its own records. No system is perfectly secure; if something goes wrong that affects your information, we will tell you.</p>
-      </section>
+        <section id="children" className="pv-sec" aria-labelledby="h-children">
+          <h2 id="h-children">Children</h2>
+          <p>
+            Cleophis accounts are for adults aged 18 or older. Students use the tutor on a family device under a
+            parent’s or guardian’s account, and nothing a student types is sent to us.
+          </p>
+          <p>
+            We do not knowingly collect personal information from children under 13. The feedback board is for adults
+            only. If you believe a child has given us personal information, write to{' '}
+            <a href="mailto:hello@cleophis.com">hello@cleophis.com</a> and we will delete it.
+          </p>
+        </section>
 
-      <section id="board-rules" className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <span className="bd-eyebrow">Feedback board</span>
-        <h2>Board rules</h2>
-        <p>The board is public by design. It is where families talk to Cleophis and to each other, and what you post is stored on our servers and shown under your handle to other signed-in families. Your email is never shown. Post only what you are happy for the community to see.</p>
-        {RULES.map(([rule, detail], i) => (
-          <div key={rule} className="bd-row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap', paddingTop: 12, borderTop: '1px solid #E0D8C8' }}>
-            <span aria-hidden="true" style={{ flex: 'none', width: 30, height: 30, borderRadius: '50%', background: '#123C69', color: '#FBF8F1', fontWeight: 600, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
-            <p><strong>{rule}</strong> {detail}</p>
-          </div>
-        ))}
-        <h3 style={{ paddingTop: 8 }}>What you say stays said</h3>
-        <p>The board is meant to be an honest record, for the community and for us. So posts are not quietly edited or pulled back. Here is what happens instead:</p>
-        <StaysDemo />
-        <h3 style={{ paddingTop: 8 }}>How the board is looked after</h3>
-        <List items={MODERATION} />
-        <h3 style={{ paddingTop: 8 }}>Your ideas</h3>
-        <p>What you post remains yours. By posting, you allow Cleophis to display it on the board and to use the idea in the product without payment or credit. Please do not post anything you need kept confidential.</p>
-      </section>
+        <section id="choices" className="pv-sec" aria-labelledby="h-choices">
+          <h2 id="h-choices">Your choices</h2>
+          <List
+            items={[
+              'See and download what the feedback board holds about you, or leave the board, from your account page.',
+              'Change your handle or password from your account page.',
+              'Cancel your subscription from inside the app.',
+              'Delete your whole account by writing to hello@cleophis.com. We delete it as soon as we receive the request. Two things remain: records we must keep by law, such as payment records, and what you posted on the public board, as the board rules explain.',
+              'Ask us what we hold about you, or to correct it, at the same address.',
+            ]}
+          />
+        </section>
 
-      <section className="bd-card bd-stack" style={{ maxWidth: 820 }}>
-        <h2>Changes and contact</h2>
-        <p>If we change this page in a way that matters, we will say so here and update the date at the top before the change takes effect.</p>
-        <p>Questions reach a person at <a href="mailto:hello@cleophis.com">hello@cleophis.com</a>. Cleophis is operated by Cleophis Inc., a Delaware corporation.</p>
-      </section>
-    </Chrome>
+        <section id="safe" className="pv-sec" aria-labelledby="h-safe">
+          <h2 id="h-safe">Keeping it safe</h2>
+          <p>
+            Connections to our services are encrypted. Our database is set up so that each account can read only its
+            own records. No system is perfectly secure; if something goes wrong that affects your information, we will
+            tell you.
+          </p>
+        </section>
+
+        <section id="board-rules" className="pv-sec pv-board" aria-labelledby="h-board">
+          <p className="pv-k">Feedback board</p>
+          <h2 id="h-board">Board rules</h2>
+          <p>
+            The board is public by design. It is where families talk to Cleophis and to each other, and what you post
+            is stored on our servers and shown under your handle to other signed-in families. Your email is never
+            shown. Post only what you are happy for the community to see.
+          </p>
+          <ol className="pv-rules">
+            {RULES.map(([rule, detail]) => (
+              <li key={rule}>
+                <p>
+                  <strong>{rule}</strong> {detail}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <h3>What you say stays said</h3>
+          <p>
+            The board is meant to be an honest record, for the community and for us. So posts are not quietly edited
+            or pulled back. Here is what happens instead:
+          </p>
+          <StaysDemo />
+          <h3>How the board is looked after</h3>
+          <List items={MODERATION} />
+          <h3>Your ideas</h3>
+          <p>
+            What you post remains yours. By posting, you allow Cleophis to display it on the board and to use the idea
+            in the product without payment or credit. Please do not post anything you need kept confidential.
+          </p>
+        </section>
+
+        <section id="contact" className="pv-sec" aria-labelledby="h-contact">
+          <h2 id="h-contact">Changes and contact</h2>
+          <p>
+            If we change this page in a way that matters, we will say so here and update the date at the top before
+            the change takes effect.
+          </p>
+          <p>
+            Questions reach a person at <a href="mailto:hello@cleophis.com">hello@cleophis.com</a>. Cleophis is
+            operated by Cleophis Inc., a Delaware corporation.
+          </p>
+        </section>
+      </main>
+
+      <footer className="pv-foot">
+        <nav aria-label="Footer">
+          {LINKS.map(([t, h]) => (
+            <a key={h} href={h}>
+              {t}
+            </a>
+          ))}
+        </nav>
+        <p>© 2026 Cleophis. What your student types in the app never leaves the device.</p>
+      </footer>
+    </div>
   );
 }
