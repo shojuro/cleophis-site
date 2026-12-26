@@ -309,9 +309,9 @@ function update() {
     r.el.style.opacity = RM ? 1 : v;
     if (r.text) r.el.style.transform = RM ? '' : `translateY(${((1 - v) * 10).toFixed(1)}px)`;
   }
-  // the ring turns until Algebra I faces you
-  const rp = RM ? 1 : vp($('#shelf'), .9, .12);
-  const rot = (1 - eIO(rp)) * -300;
+  // Algebra I faces you at the top of the page; scrolling shows every subject once and comes back to it
+  const sh = $('#shelf'), p0 = Math.min(.7, clamp((innerHeight * .9 - sh.getBoundingClientRect().top - scrollY) / (innerHeight * .78)));
+  const rot = RM ? 0 : -360 * eIO(clamp((vp(sh, .9, .12) - p0) / (1 - p0)));
   ring.style.transform = `rotateX(-8deg) rotateY(${rot.toFixed(2)}deg)`;
   const n = books.length, fi = ((Math.round(-rot / 60) % n) + n) % n;
   if (fi !== update.fi) { update.fi = fi; $('#rl-t').textContent = books[fi].dataset.t; $('#rl-s').textContent = books[fi].dataset.s; }

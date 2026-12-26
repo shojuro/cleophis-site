@@ -45,7 +45,15 @@ const win = [[-1, 0, .13, .17], [.19, .23, .50, .53], [.62, .66, .74, .77], [.82
 const fields = { far: $('#f-far'), mid: $('#f-mid'), near: $('#f-near') };
 const rbs = $$('.rb'), ringEl = $('#ring'), ralg = $('#r-alg'), proxy = $('#proxy');
 const RN = rbs.length, ANG = rbs.map(b => +b.dataset.a);
-let drift = 0, last = performance.now(), front = -1, startRect = null;
+let drift = 0, front = -1, startRect = null;
+// the ring at rest: Algebra I faces you and holds, then every subject takes one turn in front, then it stops on Algebra I
+const HOLD = 4200, TURN = 1100, REST = 1500, SPIN = HOLD + RN * (TURN + REST);
+let clock = 0, last = 0, over = false, raf = 0;
+function ringAt(t) {
+  if (t <= HOLD) return 0;
+  const k = (t - HOLD) / (TURN + REST), n = Math.floor(k);
+  return n >= RN ? 0 : -360 / RN * (n + eIO(Math.min(1, (k - n) * (TURN + REST) / TURN)));
+}
 const wrap360 = a => ((a % 360) + 540) % 360 - 180;
 const FOC = [1231, 330];
 
@@ -61,10 +69,7 @@ function frame() {
     if (el.on !== on) { el.on = on; el.style.pointerEvents = on ? 'auto' : 'none'; el.querySelectorAll('a').forEach(k => { k.tabIndex = on ? 0 : -1; }); }
     el.style.transform = RM ? '' : `translateY(${(1 - eOut(seg(p, a, b))) * 14}px)`;
   });
-  // beat 1: the ring drifts at rest, then turns with scroll until Algebra I faces you
-  const now = performance.now();
-  if (p < .01 && !RM) drift = (drift - (now - last) * .004) % 360;
-  last = now;
+  // beat 1: scrolling turns the ring until Algebra I faces you
   const target = drift + wrap360(-ANG[0] - drift);
   const rot = lerp(drift, target, eIO(seg(p, .01, .07)));
   const back = eIO(seg(p, .075, .19));
@@ -211,10 +216,20 @@ function drawBook(o) {
   tw.style.opacity = show;
 }
 let ticking = false;
-addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, { passive: true });
+const live = () => typeof alive === 'undefined' || alive;
+const spinning = () => !RM && live() && clock < SPIN && scrollY < innerHeight * .06;
+function tick(now) {
+  raf = 0;
+  if (!over && last) clock += Math.min(64, now - last);
+  last = now; drift = ringAt(clock); frame();
+  if (spinning()) raf = requestAnimationFrame(tick);
+}
+function spin() { if (!raf && spinning()) { last = 0; raf = requestAnimationFrame(tick); } }
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); spin(); ticking = false; }); } }, { passive: true });
 addEventListener('resize', () => { fit(); frame(); });
-fit(); frame(); intro();
-(function loop() { if (!RM && scrollY < innerHeight * .2) frame(); if (alive) requestAnimationFrame(loop); })();
+// pointing at the ring holds it still
+addEventListener('pointermove', e => { const r = ringEl.parentElement.getBoundingClientRect(); over = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }, { passive: true });
+fit(); frame(); intro(); spin();
 }
 
 {
