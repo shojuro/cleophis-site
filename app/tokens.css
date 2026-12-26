@@ -13,8 +13,9 @@
   --f-serif:'Source Serif 4','Source Serif Fallback',Georgia,serif;
   --f-sans:'Source Sans 3','Source Sans Fallback',system-ui,sans-serif;
 
+  /* --measure is in widths of the figure 0, which is wider than an average letter: 62ch is about 72 characters */
   --t-14:14px;--t-16:16px;--t-17:17px;--t-20:20px;--t-26:26px;--t-34:34px;--t-46:46px;--t-64:64px;--t-80:80px;
-  --lh-tight:1.05;--lh-snug:1.2;--lh-text:1.6;--measure:72ch;
+  --lh-tight:1.05;--lh-snug:1.2;--lh-text:1.6;--measure:62ch;
 
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:72px;--s-9:112px;
 

@@ -1,20 +1,7 @@
+import { preload } from 'react-dom';
 import './tokens.css';
+import './fonts.css';
 import './ui.css';
-import { Inter, Source_Serif_4 } from 'next/font/google';
-
-const sans = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const serif = Source_Serif_4({
-  subsets: ['latin'],
-  variable: '--font-serif',
-  weight: ['400', '600', '700'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-});
 
 export const metadata = {
   metadataBase: new URL('https://www.cleophis.com'),
@@ -37,9 +24,12 @@ export const metadata = {
   },
 };
 
+const FIRST_FONTS = ['cormorant-garamond-latin-500-normal', 'source-sans-3-latin-400-normal'];
+
 export default function RootLayout({ children }) {
+  for (const f of FIRST_FONTS) preload(`/fonts/${f}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

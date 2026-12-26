@@ -1,5 +1,3 @@
-import { preload } from 'react-dom';
-import './fonts.css';
 import './home.css';
 import SiteHeader from '../components/SiteHeader';
 import { DESKTOP_HTML, MOBILE_HTML } from '../components/home/storyMarkup';
@@ -28,8 +26,6 @@ const FALLBACK = `setTimeout(function(){if(!window.__story)document.documentElem
 // The page is two renderings of one story. CSS shows the one that fits the screen
 // (see app/home.css); HomeRunner starts its scroll animation.
 export default function Home() {
-  preload('/fonts/cormorant-garamond-latin-500-normal.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
-  preload('/fonts/source-sans-3-latin-400-normal.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   return (
     <>
       <SiteHeader home />

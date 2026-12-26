@@ -13,7 +13,9 @@ const LINKS = [
 
 // One header for the whole site. The menu is a <details>, so it opens without JavaScript.
 // On the homepage, Pricing points at whichever of the two stories (desktop or phone) is showing.
-export default function SiteHeader({ current, home = false }) {
+// Pages that know who is signed in pass `session` (false until known) and `onSignOut`; /investors passes its own `items`
+// and `action` in place of the site links and the Download button.
+export default function SiteHeader({ current, home = false, session = null, onSignOut, items = LINKS, action }) {
   const bar = useRef(null);
   const menu = useRef(null);
 
@@ -40,7 +42,19 @@ export default function SiteHeader({ current, home = false }) {
     };
   }, []);
 
-  const links = LINKS.flatMap(([text, href]) => {
+  const links = items.flatMap(([text, href]) => {
+    if (href === '/signin' && session !== null) {
+      // Not known yet: hold the space, so the menu does not shift when the answer arrives.
+      if (!session) return [<span key={href} className="lnk sh-wait" aria-hidden="true"><span>{text}</span></span>];
+      return [
+        <a key="/account" className="lnk" href="/account" aria-current={current === '/account' ? 'page' : undefined}>
+          <span>Account</span>
+        </a>,
+        <button key="out" type="button" className="lnk" onClick={onSignOut}>
+          <span>Sign out</span>
+        </button>,
+      ];
+    }
     if (home && href === '/#get') {
       return [
         <a key="d" className="lnk only-d" href="#get"><span>{text}</span></a>,
@@ -65,15 +79,22 @@ export default function SiteHeader({ current, home = false }) {
           </a>
           <nav className="sh-links" aria-label="Main">{links}</nav>
           <div className="sh-end">
-            <a className="btn btn-sm" href="/download" aria-current={current === '/download' ? 'page' : undefined}>
-              Download
-            </a>
+            {action ? (
+              <a className="btn btn-sm sh-wide" href={action[1]}>{action[0]}</a>
+            ) : (
+              <a className="btn btn-sm" href="/download" aria-current={current === '/download' ? 'page' : undefined}>
+                Download
+              </a>
+            )}
             <details className="sh-menu" ref={menu}>
               <summary>
                 <span className="sh-bars" aria-hidden="true" />
                 Menu
               </summary>
-              <nav className="sh-panel" aria-label="Menu">{links}</nav>
+              <nav className="sh-panel" aria-label="Menu">
+                {links}
+                {action && <a className="lnk sh-narrow" href={action[1]}><span>{action[0]}</span></a>}
+              </nav>
             </details>
           </div>
         </div>
