@@ -1,4 +1,3 @@
-import '../fonts.css';
 import '../board.css';
 import BoardPage from '../../components/board/BoardPage';
 

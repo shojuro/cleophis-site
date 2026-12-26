@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useSession, boardMe, renameHandle, exportMyData, leaveBoard, friendly } from '../../lib/board';
+import Field, { focusField } from '../Field';
 import Chrome from './Chrome';
 import JoinCard from './JoinCard';
 
@@ -21,14 +22,20 @@ export default function AccountPage() {
   }, [session]);
 
   const say = (where, ok, err = '') => setMsg({ where, ok, err });
+  // `where` is a field's id for a mistake in that field, or a section's name for everything else.
+  const fail = (id, err) => {
+    say(id, '', err);
+    focusField(id);
+  };
+  const errAt = (id) => msg.where === id && msg.err;
   const Msg = ({ where }) => msg.where === where && (msg.err
-    ? <p className="bd-err" role="alert">{msg.err}</p>
-    : msg.ok && <p className="bd-ok" role="status">{msg.ok}</p>);
+    ? <p className="msg msg-err" role="alert">{msg.err}</p>
+    : msg.ok && <p className="msg msg-ok" role="status">{msg.ok}</p>);
 
   const saveHandle = async (e) => {
     e.preventDefault();
     const h = handle.trim();
-    if (h.length < 3 || h.length > 30) return say('handle', '', 'Choose a handle of 3 to 30 characters.');
+    if (h.length < 3 || h.length > 30) return fail('ah', 'Choose a handle of 3 to 30 characters.');
     const { error } = await renameHandle(session.user.id, h);
     if (error) return say('handle', '', friendly(error));
     setMe({ ...me, handle: h });
@@ -37,8 +44,8 @@ export default function AccountPage() {
 
   const savePassword = async (e) => {
     e.preventDefault();
-    if (pw.next.length < 8) return say('pw', '', 'Use a password of 8 or more characters.');
-    if (pw.next !== pw.confirm) return say('pw', '', 'The two passwords do not match.');
+    if (pw.next.length < 8) return fail('np', 'Use a password of 8 or more characters.');
+    if (pw.next !== pw.confirm) return fail('np2', 'The two passwords do not match.');
     const { error } = await supabase.auth.updateUser({ password: pw.next });
     if (error) return say('pw', '', error.message);
     setPw({ next: '', confirm: '' });
@@ -73,7 +80,7 @@ export default function AccountPage() {
       <h1>Your account</h1>
       <Msg where="top" />
 
-      <section className="bd-card bd-stack">
+      <section className="card bd-stack">
         <h2>Sign-in</h2>
         <p>{session.user.email}</p>
         <p className="bd-muted">One account for the Cleophis app and this site. Your email is never shown on the board.</p>
@@ -86,42 +93,38 @@ export default function AccountPage() {
       </section>
 
       {me && me.joined && (
-        <form className="bd-card bd-stack" onSubmit={saveHandle} noValidate>
+        <form className="card bd-stack" onSubmit={saveHandle} noValidate>
           <h2>Board handle</h2>
-          <div className="bd-field">
-            <label htmlFor="ah">Handle</label>
-            <input id="ah" type="text" maxLength={30} value={handle} onChange={(e) => setHandle(e.target.value)} />
-            <span className="bd-muted">Shown beside your ideas and comments.</span>
-          </div>
+          <Field id="ah" label="Handle" type="text" maxLength={30} value={handle} onChange={(e) => setHandle(e.target.value)} error={errAt('ah')} hint="Shown beside your ideas and comments." />
           <Msg where="handle" />
-          <div><button type="submit" className="bd-btn">Save handle</button></div>
+          <div><button type="submit" className="btn">Save handle</button></div>
         </form>
       )}
       {me && !me.joined && me.member && <JoinCard onJoined={(h) => { setMe({ ...me, joined: true, handle: h }); setHandle(h); }} />}
 
-      <form className="bd-card bd-stack" onSubmit={savePassword} noValidate>
+      <form className="card bd-stack" onSubmit={savePassword} noValidate>
         <h2>Change password</h2>
-        <div className="bd-field"><label htmlFor="np">New password</label><input id="np" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></div>
-        <div className="bd-field"><label htmlFor="np2">Confirm new password</label><input id="np2" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></div>
+        <Field id="np" label="New password" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} error={errAt('np')} />
+        <Field id="np2" label="Confirm new password" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} error={errAt('np2')} />
         <Msg where="pw" />
-        <div><button type="submit" className="bd-btn">Change password</button></div>
+        <div><button type="submit" className="btn">Change password</button></div>
       </form>
 
-      <section className="bd-card bd-stack">
+      <section className="card bd-stack">
         <h2>Your board data</h2>
         <p className="bd-muted">The board stores your handle, the ideas and comments you post, which ideas you voted for, and any reports you send. Nothing from your tutoring sessions is stored here.</p>
         <Msg where="data" />
         <div className="bd-row">
-          <button type="button" className="bd-btn2" onClick={download}>Export my data</button>
-          {me?.joined && !confirmLeave && <button type="button" className="bd-btn2 bd-danger" onClick={() => setConfirmLeave(true)}>Leave the board</button>}
+          <button type="button" className="btn btn-sm btn-line" onClick={download}>Export my data</button>
+          {me?.joined && !confirmLeave && <button type="button" className="btn btn-sm btn-line bd-danger" onClick={() => setConfirmLeave(true)}>Leave the board</button>}
         </div>
         {confirmLeave && (
-          <div className="bd-note bd-stack">
+          <div className="msg bd-stack">
             <strong>Leave the board?</strong>
             <span>Your handle, votes and reports are deleted. Ideas and comments you posted stay, shown as “Former member”. To remove one of those, remove it before you leave.</span>
             <div className="bd-row">
-              <button type="button" className="bd-btn" onClick={leave}>Leave the board</button>
-              <button type="button" className="bd-btn2" onClick={() => setConfirmLeave(false)}>Stay</button>
+              <button type="button" className="btn" onClick={leave}>Leave the board</button>
+              <button type="button" className="btn btn-sm btn-line" onClick={() => setConfirmLeave(false)}>Stay</button>
             </div>
           </div>
         )}

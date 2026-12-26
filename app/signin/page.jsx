@@ -1,4 +1,3 @@
-import '../fonts.css';
 import '../board.css';
 import AuthPage from '../../components/board/AuthPage';
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/board';
+import Field, { FieldError, focusField } from '../Field';
 import Chrome from './Chrome';
 
 const EMAIL = /^\S+@\S+\.\S+$/;
@@ -21,6 +22,7 @@ export default function AuthPage() {
   const [f, setF] = useState({ email: '', password: '', confirm: '', adult: false });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [at, setAt] = useState(''); // the field the message belongs to, or empty for the whole form
   const [done, setDone] = useState('');
 
   useEffect(() => {
@@ -30,29 +32,36 @@ export default function AuthPage() {
   const set = (k) => (e) => {
     setF((o) => ({ ...o, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
     setErr('');
+    setAt('');
   };
   const go = (m) => () => {
     setMode(m);
     setErr('');
+    setAt('');
     setDone('');
+  };
+  const fail = (id, msg) => {
+    setErr(msg);
+    setAt(id);
+    focusField(id);
   };
 
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
     const email = f.email.trim().toLowerCase();
-    if (!EMAIL.test(email)) return setErr('Enter your email address.');
+    if (!EMAIL.test(email)) return fail('em', 'Enter your email address.');
     setBusy(true);
     try {
       if (mode === 'signin') {
-        if (!f.password) return setErr('Enter your password.');
+        if (!f.password) return fail('pw', 'Enter your password.');
         const { error } = await supabase.auth.signInWithPassword({ email, password: f.password });
         // The same message for a wrong password and an unknown email.
         if (error) return setErr(/confirm/i.test(error.message) ? 'Confirm your email first. Check your inbox for the link.' : 'That email and password do not match.');
       } else if (mode === 'register') {
-        if (f.password.length < 8) return setErr('Use a password of 8 or more characters.');
-        if (f.password !== f.confirm) return setErr('The two passwords do not match.');
-        if (!f.adult) return setErr('Accounts are for adults. Tick the box to confirm you are 18 or older.');
+        if (f.password.length < 8) return fail('pw', 'Use a password of 8 or more characters.');
+        if (f.password !== f.confirm) return fail('pw2', 'The two passwords do not match.');
+        if (!f.adult) return fail('adult', 'Accounts are for adults. Tick the box to confirm you are 18 or older.');
         const { error } = await supabase.auth.signUp({
           email,
           password: f.password,
@@ -75,7 +84,7 @@ export default function AuthPage() {
   const title = mode === 'signin' ? 'Sign in' : mode === 'register' ? 'Create your account' : 'Reset your password';
   return (
     <Chrome session={session} current="signin" narrow>
-      <div className="bd-card bd-stack">
+      <div className="card bd-stack">
         <h1>{title}</h1>
         <p className="bd-muted">
           {mode === 'forgot'
@@ -83,41 +92,35 @@ export default function AuthPage() {
             : 'This is the same account you use in the Cleophis app.'}
         </p>
         {done ? (
-          <p className="bd-ok" role="status">{done}</p>
+          <p className="msg msg-ok" role="status">{done}</p>
         ) : (
           <form className="bd-stack" onSubmit={submit} noValidate>
-            <div className="bd-field">
-              <label htmlFor="em">Email</label>
-              <input id="em" type="email" autoComplete="email" value={f.email} onChange={set('email')} />
-            </div>
+            <Field id="em" label="Email" type="email" autoComplete="email" value={f.email} onChange={set('email')} error={at === 'em' && err} />
             {mode !== 'forgot' && (
-              <div className="bd-field">
-                <label htmlFor="pw">Password</label>
-                <input id="pw" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} />
-              </div>
+              <Field id="pw" label="Password" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} error={at === 'pw' && err} />
             )}
             {mode === 'register' && (
               <>
-                <div className="bd-field">
-                  <label htmlFor="pw2">Confirm password</label>
-                  <input id="pw2" type="password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} />
+                <Field id="pw2" label="Confirm password" type="password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} error={at === 'pw2' && err} />
+                <div className="fld">
+                  <label className="bd-check">
+                    <input id="adult" type="checkbox" checked={f.adult} onChange={set('adult')} aria-invalid={at === 'adult' || undefined} aria-describedby={at === 'adult' ? 'adult-err' : undefined} />
+                    <span>I am 18 or older.</span>
+                  </label>
+                  {at === 'adult' && <FieldError id="adult">{err}</FieldError>}
                 </div>
-                <label className="bd-check">
-                  <input type="checkbox" checked={f.adult} onChange={set('adult')} />
-                  <span>I am 18 or older.</span>
-                </label>
               </>
             )}
-            {err && <p className="bd-err" role="alert">{err}</p>}
-            <button type="submit" className="bd-btn" disabled={busy}>
+            {err && !at && <p className="msg msg-err" role="alert">{err}</p>}
+            <button type="submit" className="btn" disabled={busy}>
               {busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Send reset link'}
             </button>
           </form>
         )}
         <div className="bd-row">
-          {mode !== 'signin' && <button type="button" className="bd-link" onClick={go('signin')}>Sign in instead</button>}
-          {mode !== 'register' && <button type="button" className="bd-link" onClick={go('register')}>Create an account</button>}
-          {mode !== 'forgot' && <button type="button" className="bd-link" onClick={go('forgot')}>Forgot your password?</button>}
+          {mode !== 'signin' && <button type="button" className="lnk lnk-line bd-link" onClick={go('signin')}><span>Sign in instead</span></button>}
+          {mode !== 'register' && <button type="button" className="lnk lnk-line bd-link" onClick={go('register')}><span>Create an account</span></button>}
+          {mode !== 'forgot' && <button type="button" className="lnk lnk-line bd-link" onClick={go('forgot')}><span>Forgot your password?</span></button>}
         </div>
       </div>
     </Chrome>

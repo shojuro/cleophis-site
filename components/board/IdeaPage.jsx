@@ -7,6 +7,7 @@ import {
   setStatus, amendComment, removeComment, report, friendly, when, timeLeft, isPending, isGone, isPaused,
   STATUSES, STATUS_LABEL, CATEGORY_LABEL, POST_RULE,
 } from '../../lib/board';
+import Field, { focusField } from '../Field';
 import Chrome from './Chrome';
 import JoinCard from './JoinCard';
 
@@ -32,7 +33,10 @@ function InlineText({ label, hint, max, action, onCancel, onSave }) {
   const save = async (e) => {
     e.preventDefault();
     if (busy) return;
-    if (!text.trim()) return setErr('Write something first.');
+    if (!text.trim()) {
+      setErr('Write something first.');
+      return focusField('it-' + label);
+    }
     setBusy(true);
     const error = await onSave(text);
     setBusy(false);
@@ -40,15 +44,10 @@ function InlineText({ label, hint, max, action, onCancel, onSave }) {
   };
   return (
     <form className="bd-stack" onSubmit={save} noValidate>
-      <div className="bd-field">
-        <label htmlFor={'it-' + label}>{label}</label>
-        <textarea id={'it-' + label} maxLength={max} value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} style={{ minHeight: 90 }} />
-        {hint && <span className="bd-muted">{hint}</span>}
-      </div>
-      {err && <p className="bd-err" role="alert">{err}</p>}
+      <Field id={'it-' + label} label={label} as="textarea" maxLength={max} value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} error={err} hint={hint} />
       <div className="bd-row">
-        <button type="submit" className="bd-btn" disabled={busy}>{busy ? 'Saving…' : action}</button>
-        <button type="button" className="bd-btn2" onClick={onCancel}>Back</button>
+        <button type="submit" className="btn" disabled={busy}>{busy ? 'Saving…' : action}</button>
+        <button type="button" className="btn btn-sm btn-line" onClick={onCancel}>Back</button>
       </div>
     </form>
   );
@@ -74,7 +73,7 @@ function RemoveFlow({ what, onAmend, onRemove, onCancel }) {
     );
   }
   return (
-    <div className="bd-note bd-stack" role="group" aria-label={`Remove this ${what}`}>
+    <div className="msg bd-stack" role="group" aria-label={`Remove this ${what}`}>
       <strong>Are you sure you want to remove this {what}?</strong>
       <span>
         Removing takes 24 hours. Until then it stays on the board with a timer, it is locked for everyone, and you
@@ -83,11 +82,11 @@ function RemoveFlow({ what, onAmend, onRemove, onCancel }) {
       <span>
         Or add an amendment instead: say what you would change. It is attached to this {what} for good, and the {what} stays.
       </span>
-      {err && <p className="bd-err" role="alert">{err}</p>}
+      {err && <p className="msg msg-err" role="alert">{err}</p>}
       <div className="bd-row">
-        <button type="button" className="bd-btn" onClick={() => setStep('amend')}>Add an amendment instead</button>
-        <button type="button" className="bd-btn2 bd-danger" disabled={busy} onClick={remove}>{busy ? 'Starting…' : 'Remove in 24 hours'}</button>
-        <button type="button" className="bd-btn2" onClick={onCancel}>Keep it as it is</button>
+        <button type="button" className="btn" onClick={() => setStep('amend')}>Add an amendment instead</button>
+        <button type="button" className="btn btn-sm btn-line bd-danger" disabled={busy} onClick={remove}>{busy ? 'Starting…' : 'Remove in 24 hours'}</button>
+        <button type="button" className="btn btn-sm btn-line" onClick={onCancel}>Keep it as it is</button>
       </div>
     </div>
   );
@@ -106,6 +105,7 @@ export default function IdeaPage() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [body, setBody] = useState('');
+  const [bodyErr, setBodyErr] = useState('');
   const [panel, setPanel] = useState(null); // 'amend' | 'remove' | 'report' | 'c-amend-<id>' | 'c-remove-<id>' | 'c-report-<id>'
   const [amendOpen, setAmendOpen] = useState(false);
 
@@ -145,7 +145,10 @@ export default function IdeaPage() {
   const comment = async (e) => {
     e.preventDefault();
     if (busy) return;
-    if (!body.trim()) return setErr('Write a comment first.');
+    if (!body.trim()) {
+      setBodyErr('Write a comment first.');
+      return focusField('cm');
+    }
     setBusy(true);
     const error = await run(() => addComment(id, body));
     setBusy(false);
@@ -156,10 +159,10 @@ export default function IdeaPage() {
   if (session === null) {
     return (
       <Chrome session={session} current="feedback" narrow>
-        <div className="bd-card bd-stack">
+        <div className="card bd-stack">
           <h1>Sign in to read this idea</h1>
           <p>The board is for people with a Cleophis account.</p>
-          <a className="bd-btn" href={`/signin?next=/feedback/ideas/${id}`}>Sign in</a>
+          <a className="btn" href={`/signin?next=/feedback/ideas/${id}`}>Sign in</a>
         </div>
       </Chrome>
     );
@@ -168,7 +171,7 @@ export default function IdeaPage() {
   if (idea === null) {
     return (
       <Chrome session={session} current="feedback" narrow>
-        <div className="bd-card bd-stack">
+        <div className="card bd-stack">
           <h1>That idea is not here</h1>
           <p>It may have been removed. <a href="/feedback">Back to the board</a></p>
         </div>
@@ -186,17 +189,17 @@ export default function IdeaPage() {
 
   return (
     <Chrome session={session} current="feedback">
-      <a href="/feedback">← Back to the board</a>
-      {gone && <p className="bd-note">This idea has been removed. Only you and the Cleophis team can still see it.</p>}
+      <a className="bd-back" href="/feedback">← Back to the board</a>
+      {gone && <p className="msg">This idea has been removed. Only you and the Cleophis team can still see it.</p>}
       {paused && (
-        <p className="bd-note" role="status">
+        <p className="msg" role="status">
           <strong>Your posting is paused for {timeLeft(me.paused_until)}.</strong> You asked to remove a post, so until its 24-hour countdown ends you can read the board but not post, comment or vote.
         </p>
       )}
-      {err && <p className="bd-err" role="alert">{err}</p>}
-      {note && <p className="bd-ok" role="status">{note}</p>}
+      {err && <p className="msg msg-err" role="alert">{err}</p>}
+      {note && <p className="msg msg-ok" role="status">{note}</p>}
 
-      <article className={'bd-card bd-idea' + (pending ? ' bd-pending' : panel === 'remove' ? ' bd-asking' : '')}>
+      <article className={'card bd-idea' + (pending ? ' bd-pending' : panel === 'remove' ? ' bd-asking' : '')}>
         <button type="button" className="bd-vote" aria-pressed={voted} disabled={!canPost || busy || !open}
           aria-label={`${voted ? 'Take back your vote' : 'Vote for this idea'}. ${idea.vote_count} votes.`} onClick={vote}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 15l6-6 6 6" /></svg>
@@ -204,7 +207,7 @@ export default function IdeaPage() {
           <small>{idea.vote_count === 1 ? 'vote' : 'votes'}</small>
         </button>
         <div className="bd-idea-body">
-          <h1 style={{ overflowWrap: 'anywhere' }}>{idea.title}</h1>
+          <h1 className="bd-title">{idea.title}</h1>
           <div className="bd-row bd-muted">
             {pending && <Countdown until={idea.removed_at} />}
             {idea.amendment && <a className="bd-pill" href="#amendment" onClick={() => setAmendOpen(true)}>Amended</a>}
@@ -215,19 +218,19 @@ export default function IdeaPage() {
           {idea.body && <p className="bd-text">{idea.body}</p>}
           {pending && <p className="bd-muted">The author asked to remove this idea. It stays here, locked, until the timer ends.</p>}
           {former && !gone && <p className="bd-muted">This idea is from a former member. It stays on the board, closed to new comments and votes.</p>}
-          {former && !gone && me?.team && <div className="bd-row"><button type="button" className="bd-btn2 bd-danger" onClick={() => setPanel('team-remove')}>Remove now</button></div>}
+          {former && !gone && me?.team && <div className="bd-row"><button type="button" className="btn btn-sm btn-line bd-danger" onClick={() => setPanel('team-remove')}>Remove now</button></div>}
 
           {open && (
             <div className="bd-row">
-              {mine && !idea.amendment && !paused && <button type="button" className="bd-btn2" onClick={() => setPanel('amend')}>Add an amendment</button>}
-              {mine && !idea.amendment && <button type="button" className="bd-btn2 bd-danger" onClick={() => setPanel('remove')}>Remove</button>}
+              {mine && !idea.amendment && !paused && <button type="button" className="btn btn-sm btn-line" onClick={() => setPanel('amend')}>Add an amendment</button>}
+              {mine && !idea.amendment && <button type="button" className="btn btn-sm btn-line bd-danger" onClick={() => setPanel('remove')}>Remove</button>}
               {mine && idea.amendment && <span className="bd-muted">You amended this idea, so it stays on the board.</span>}
-              {me?.team && !mine && <button type="button" className="bd-btn2 bd-danger" onClick={() => setPanel('team-remove')}>Remove now</button>}
-              {!mine && <button type="button" className="bd-btn2" onClick={() => setPanel('report')}>Report</button>}
+              {me?.team && !mine && <button type="button" className="btn btn-sm btn-line bd-danger" onClick={() => setPanel('team-remove')}>Remove now</button>}
+              {!mine && <button type="button" className="btn btn-sm btn-line" onClick={() => setPanel('report')}>Report</button>}
               {me?.team && (
                 <label className="bd-row" style={{ gap: 8 }}>
                   <span className="bd-muted">Status</span>
-                  <select className="bd-input" style={{ width: 'auto' }} value={idea.status} onChange={(e) => run(() => setStatus(id, e.target.value), 'Status updated.')}>
+                  <select className="bd-status" value={idea.status} onChange={(e) => run(() => setStatus(id, e.target.value), 'Status updated.')}>
                     {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
                 </label>
@@ -235,7 +238,7 @@ export default function IdeaPage() {
             </div>
           )}
           {pending && me?.team && !mine && (
-            <div className="bd-row"><button type="button" className="bd-btn2 bd-danger" onClick={() => setPanel('team-remove')}>Remove now</button></div>
+            <div className="bd-row"><button type="button" className="btn btn-sm btn-line bd-danger" onClick={() => setPanel('team-remove')}>Remove now</button></div>
           )}
 
           {panel === 'amend' && (
@@ -249,11 +252,11 @@ export default function IdeaPage() {
               onRemove={() => run(() => removeIdea(id), 'Removal started. The idea comes down in 24 hours, and your posting is paused until then.')} />
           )}
           {panel === 'team-remove' && (
-            <div className="bd-note bd-stack">
+            <div className="msg bd-stack">
               <strong>Remove this idea now? This is a moderation removal: it is immediate and cannot be undone.</strong>
               <div className="bd-row">
-                <button type="button" className="bd-btn" onClick={() => run(() => removeIdea(id), 'The idea has been removed.')}>Remove now</button>
-                <button type="button" className="bd-btn2" onClick={() => setPanel(null)}>Keep it</button>
+                <button type="button" className="btn" onClick={() => run(() => removeIdea(id), 'The idea has been removed.')}>Remove now</button>
+                <button type="button" className="btn btn-sm btn-line" onClick={() => setPanel(null)}>Keep it</button>
               </div>
             </div>
           )}
@@ -264,7 +267,7 @@ export default function IdeaPage() {
         </div>
       </article>
 
-      <section className="bd-card bd-stack" aria-label="Comments">
+      <section className="card bd-stack" aria-label="Comments">
         <h2>{comments.length} {comments.length === 1 ? 'comment' : 'comments'}</h2>
 
         {idea.amendment && (
@@ -278,9 +281,9 @@ export default function IdeaPage() {
           const own = c.author_id && c.author_id === uid;
           const cPending = isPending(c);
           return (
-            <div key={c.id} className={'bd-comment' + (cPending ? ' bd-pending' : panel === 'c-remove-' + c.id ? ' bd-asking' : '')} style={cPending || panel === 'c-remove-' + c.id ? { padding: 14, borderRadius: 12 } : undefined}>
+            <div key={c.id} className={'bd-comment' + (cPending ? ' bd-pending' : panel === 'c-remove-' + c.id ? ' bd-asking' : '')} style={cPending || panel === 'c-remove-' + c.id ? { padding: 16, borderRadius: 6 } : undefined}>
               <div className="bd-row bd-muted">
-                <strong style={{ color: 'var(--ink)' }}>{c.author?.handle || 'Former member'}</strong>
+                <strong style={{ color: 'var(--c-ink)' }}>{c.author?.handle || 'Former member'}</strong>
                 {c.is_team && <span className="bd-pill team">Cleophis team</span>}
                 <span>{when(c.created_at)}</span>
                 {cPending && <Countdown until={c.removed_at} />}
@@ -294,10 +297,10 @@ export default function IdeaPage() {
               )}
               {!cPending && (
                 <div className="bd-row">
-                  {own && !c.amendment && !paused && <button type="button" className="bd-link" onClick={() => setPanel('c-amend-' + c.id)}>Amend</button>}
-                  {own && !c.amendment && <button type="button" className="bd-link" onClick={() => setPanel('c-remove-' + c.id)}>Remove</button>}
-                  {me?.team && !own && <button type="button" className="bd-link" onClick={() => setPanel('c-team-' + c.id)}>Remove now</button>}
-                  {!own && <button type="button" className="bd-link" onClick={() => setPanel('c-report-' + c.id)}>Report</button>}
+                  {own && !c.amendment && !paused && <button type="button" className="lnk lnk-line bd-link" onClick={() => setPanel('c-amend-' + c.id)}><span>Amend</span></button>}
+                  {own && !c.amendment && <button type="button" className="lnk lnk-line bd-link" onClick={() => setPanel('c-remove-' + c.id)}><span>Remove</span></button>}
+                  {me?.team && !own && <button type="button" className="lnk lnk-line bd-link" onClick={() => setPanel('c-team-' + c.id)}><span>Remove now</span></button>}
+                  {!own && <button type="button" className="lnk lnk-line bd-link" onClick={() => setPanel('c-report-' + c.id)}><span>Report</span></button>}
                 </div>
               )}
               {panel === 'c-amend-' + c.id && (
@@ -312,8 +315,8 @@ export default function IdeaPage() {
               {panel === 'c-team-' + c.id && (
                 <div className="bd-row">
                   <span>Remove this comment now?</span>
-                  <button type="button" className="bd-btn2 bd-danger" onClick={() => run(() => removeComment(c.id), 'Comment removed.')}>Remove now</button>
-                  <button type="button" className="bd-btn2" onClick={() => setPanel(null)}>Keep it</button>
+                  <button type="button" className="btn btn-sm btn-line bd-danger" onClick={() => run(() => removeComment(c.id), 'Comment removed.')}>Remove now</button>
+                  <button type="button" className="btn btn-sm btn-line" onClick={() => setPanel(null)}>Keep it</button>
                 </div>
               )}
               {panel === 'c-report-' + c.id && (
@@ -325,19 +328,16 @@ export default function IdeaPage() {
         })}
 
         {open && canPost && (
-          <form className="bd-stack" onSubmit={comment} noValidate style={{ borderTop: '1px solid var(--rule)', paddingTop: 16 }}>
+          <form className="bd-stack" onSubmit={comment} noValidate style={{ borderTop: '1px solid var(--c-rule)', paddingTop: 16 }}>
             {idea.amendment && <p className="bd-muted">Before you reply: the author amended this idea. <a href="#amendment" onClick={() => setAmendOpen(true)}>Read the amendment</a></p>}
-            <div className="bd-field">
-              <label htmlFor="cm">Add a comment</label>
-              <textarea id="cm" maxLength={1000} value={body} onFocus={() => setAmendOpen(true)} onChange={(e) => { setBody(e.target.value); setErr(''); }} />
-              <span className="bd-muted">Posted as {me.handle}. Leave out children’s names and personal details. {POST_RULE}</span>
-            </div>
-            <div><button type="submit" className="bd-btn" disabled={busy}>{busy ? 'Posting…' : 'Post comment'}</button></div>
+            <Field id="cm" label="Add a comment" as="textarea" maxLength={1000} value={body} onFocus={() => setAmendOpen(true)} onChange={(e) => { setBody(e.target.value); setBodyErr(''); setErr(''); }}
+              error={bodyErr} hint={`Posted as ${me.handle}. Leave out children’s names and personal details. ${POST_RULE}`} />
+            <div><button type="submit" className="btn" disabled={busy}>{busy ? 'Posting…' : 'Post comment'}</button></div>
           </form>
         )}
         {pending && <p className="bd-muted">Comments and votes are locked while this idea is being removed.</p>}
         {me && me.member && !me.joined && <JoinCard onJoined={(h) => setMe({ ...me, joined: true, handle: h })} />}
-        {me && !me.member && <p className="bd-note">Commenting and voting are for Cleophis members: subscribe, or enter your access code, inside the app.</p>}
+        {me && !me.member && <p className="msg">Commenting and voting are for Cleophis members: subscribe, or enter your access code, inside the app.</p>}
       </section>
     </Chrome>
   );

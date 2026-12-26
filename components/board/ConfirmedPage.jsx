@@ -24,7 +24,7 @@ export default function ConfirmedPage() {
 
   return (
     <Chrome session={session} narrow>
-      <div className="bd-card bd-stack">
+      <div className="card bd-stack">
         {state === 'checking' && <p className="bd-muted" role="status">One moment…</p>}
         {state === 'ok' && (
           <>
@@ -33,8 +33,8 @@ export default function ConfirmedPage() {
             <p>Your email address is confirmed. Go back to the Cleophis app and sign in with your email and password.</p>
             <p className="bd-muted">You can close this page.</p>
             <div className="bd-row">
-              <a className="bd-btn2" href="/download">Don’t have the app yet? Download it</a>
-              <a className="bd-btn2" href="/feedback">Visit the feedback board</a>
+              <a className="btn btn-sm btn-line" href="/download">Don’t have the app yet? Download it</a>
+              <a className="btn btn-sm btn-line" href="/feedback">Visit the feedback board</a>
             </div>
           </>
         )}
@@ -45,8 +45,8 @@ export default function ConfirmedPage() {
             <p>If signing in says your email still needs confirming, write to us and we’ll send you a new link.</p>
             {reason && <p className="bd-muted">Details: {reason}</p>}
             <div className="bd-row">
-              <a className="bd-btn" href="/signin">Sign in</a>
-              <a className="bd-btn2" href="mailto:hello@cleophis.com">Ask for help</a>
+              <a className="btn" href="/signin">Sign in</a>
+              <a className="btn btn-sm btn-line" href="mailto:hello@cleophis.com">Ask for help</a>
             </div>
           </>
         )}
