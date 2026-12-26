@@ -110,6 +110,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--lap);outline-offse
 .btn{color:var(--cream)}
 .story-root{position:relative;padding-top:var(--header);overflow:hidden;overflow:clip}
 #line{position:absolute;left:0;top:0;z-index:1;overflow:visible;pointer-events:none}
+#line .far{opacity:.42}
 .blk{position:relative;z-index:2;padding:0 20px 0 var(--pl)}
 h1,.blk h2{margin:0;font-family:%(corm)s;font-weight:500;letter-spacing:-.005em;text-wrap:balance}
 h1{font-size:clamp(42px,12vw,54px);line-height:1.0}
@@ -171,7 +172,7 @@ h1{font-size:clamp(42px,12vw,54px);line-height:1.0}
 .pr{list-style:none;margin:34px 0 0;padding:0}
 .pr li{position:relative;padding:8px 0 8px 8px;margin-bottom:20px;font-size:17px}
 .note{font-size:16px!important}
-.foot{position:relative;z-index:2;padding:120px 20px 56px var(--pl);display:flex;flex-direction:column;gap:36px}
+.foot{position:relative;z-index:2;padding:150px 20px 56px clamp(88px,27vw,140px);display:flex;flex-direction:column;gap:36px}
 .fl{display:flex;flex-direction:column;gap:0}
 .fl a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;align-self:flex-start}
 .fb{display:flex;flex-direction:column;gap:2px}
@@ -275,19 +276,34 @@ function build() {
   SIG = { path: wline(GX, QY - 120, GX, QY, 1, R, 6).concat(od.slice(1)), a: QY - 160, b: QY + 30 };
   // 6. the trunk down the margin with a branch to each benefit, then roots into the footer links
   const links = $$('.fl a').map(rel), lis = $$('.pr li');
-  const TE = links[0].y - 70;
+  const TE = links[0].y - 96, YE = links[links.length - 1].y + links[0].h / 2;
   const g6 = grp();
-  add(g6, wline(GX, QY + 10, GX, TE, 4, R, 30), 2.6, 2.0, 0, QY, TE);
+  const lb = rel(lis[lis.length - 1]), YL = lb.y + lb.h;   // upright past the benefits, then swaying down beside the founder and the questions
+  add(g6, wline(GX, QY + 10, GX, YL, 4, R, 30), 2.6, 2.8, 0, QY, YL);
+  add(g6, swayTo(GX, YL, TE, 7, R), 2.8, 4.6, 0, YL, TE);
   lis.forEach((li, i) => {
     const r = rel(li), ey = r.y + r.h / 2, ry = ey - 30;
     add(g6, wline(GX, ry, r.x - 6, ey, 4, R, 10), 2.0, 1.0, 1, ry - 30, ey, true, .5);
     reveals.push({ el: bouton(g6, r.x - 6, ey, 2.8, INK), y: ey });
     reveals.push({ el: li, y: ry - 10, text: true });
   });
+  // the roots: one thick stem sways down beside the links and sends a branch to each, in front of a paler one
+  const room = links[0].x - GX, HT = YE - TE, gB = grp(), gF = grp(); gB.setAttribute('class', 'far');
+  const back = spline([[GX + 2, TE - 30], [GX + room * .34, TE + HT * .12], [GX - 6, TE + HT * .34], [GX + room * .4, TE + HT * .58], [GX + 4, TE + HT * .8], [GX + room * .3, YE + 46]]), bt = limb(gB, back, 3, .9, SEP);
+  for (const [f, s] of [[.12, -1], [.24, 1], [.4, -1], [.55, 1], [.7, -1], [.85, 1]]) sprout(gB, bt, back, f, s * (.5 + R() * .3), f < .2 || s > 0 ? 34 : 17, 1.6, f < .2 || s > 0 ? 3 : 2, R, SEP);
+  trees.push({ t: bt, a: TE - 20, b: YE + 40 });
+  const sway = [.1, .3, .12, .36, .2, .3], stem = spline([[GX, TE - 4], [GX + 1, TE + 14]].concat(sway.map((s, i) => [GX + room * s, TE + HT * (i + 1) / (sway.length + .6)]))), st = limb(gF, stem, 4.8, 1.5, INK, 1, true);
+  spines(gF, st, stem, R, INK, 4);
+  [.06, .2, .36, .5, .66, .8].forEach((f, i) => sprout(gF, st, stem, f, .65 + R() * .45, 30 - i * 2, 1.9 - i * .15, 2, R, i % 2 ? '#5A4D3F' : INK));
+  trees.push({ t: st, a: TE - 10, b: YE });
   links.forEach((l, j) => {
-    const ey = l.y + l.h / 2;
-    add(g6, wline(GX, TE, l.x - 8, ey, 5, R, 12), 1.8, .9, j < 2 ? 1 : 0, TE - 10 + j * 8, ey + 20, true, .5);
-    reveals.push({ el: bouton(g6, l.x - 8, ey, 2.4, INK), y: ey + 20 });
+    const ey = l.y + l.h / 2, x1 = l.x - 11, top = Math.max(TE + 8, ey - 46 - (j * 17) % 15), end = stem[stem.length - 1];
+    const i = stem.reduce((b, p, k) => Math.abs(p[1] - top) < Math.abs(stem[b][1] - top) ? k : b, 0), [x0, y0] = top > end[1] ? end : stem[i], w = Math.max(1.5, 3.2 - 1.5 * i / stem.length);
+    const pts = spline([[x0, y0], [x0 + (x1 - x0) * .2, y0 + (ey - y0) * .42], [x0 + (x1 - x0) * .58, y0 + (ey - y0) * .84], [x1, ey]], 5), t = limb(gF, pts, w, 1, INK);
+    spines(gF, t, pts, R, INK, 4);
+    sprout(gF, t, pts, .5, (j % 2 ? -1 : 1) * (.7 + R() * .3), 13, 1, 1, R, INK);
+    trees.push({ t, a: y0, b: ey + 24 });
+    reveals.push({ el: bouton(gF, x1, ey, 2.8, INK), y: ey + 24 });
   });
   const sig = document.createElementNS(NS, 'circle'); sig.setAttribute('r', 4.5); sig.style.fill = LAP; sig.style.opacity = 0; svg.appendChild(sig); SIG.el = sig;
   for (const el of $$('.g')) if (!el.matches('.pr li')) reveals.push({ el, y: rel(el).y + 10, text: true });

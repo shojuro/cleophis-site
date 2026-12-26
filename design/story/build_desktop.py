@@ -709,6 +709,7 @@ CSS2 = """
 #v-br path.lap{stroke:%(lap)s;stroke-width:1.6}
 #v-arbor path{fill:none;stroke:%(ink)s;stroke-width:1;stroke-linecap:round}
 #vine circle.bt{fill:%(ink)s}
+#vine .far{opacity:.42}
 #v-sig{fill:%(lap)s}
 .tail .band{position:relative;z-index:2;padding-top:24px;padding-bottom:20px;padding-left:0;padding-right:var(--pl,96px)}
 .tail .price{display:grid;grid-template-columns:var(--ca,440px) 60px minmax(0,1fr);max-width:none;margin:0;padding-left:var(--pl,96px);gap:0;align-items:start}

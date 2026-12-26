@@ -268,7 +268,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (v, a, b) => clamp((v - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 const NS = 'http://www.w3.org/2000/svg';
-const INK = '#1C1814', LAP = '#123C69';
+const INK = '#1C1814', LAP = '#123C69', SEP = '#8A6136';
 const els = [...tail.querySelectorAll('.g')];
 if (!RM) tail.classList.add('grow');
 let trees = [], reveals = [], ready = false, SIG = null, SOMA = null;
@@ -328,6 +328,7 @@ function tree(g, pts, w0, w1, depth, R, color, spines = true, maxF = .83) {
   return { segs, kids };
 }
 function setTree(t, g) {
+  if (t.g === g) return; t.g = g;   // finished or not yet started: nothing to redraw
   for (const s of t.segs) {
     const f = seg(g, s.s, s.e);
     if (s.spine) s.p.style.opacity = f; else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }   // hidden, or its round cap shows as a dot
@@ -345,6 +346,66 @@ function somaPath(x, y, r, R) {
     d += (k ? ' L' : 'M') + (x + Math.cos(a) * rr * .9).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1);
   }
   return d + ' Z';
+}
+
+// --- the roots at the foot of the page: thick, tapering limbs that sway, fork, and sit in front of paler ones
+// a smooth curve through the given points, sampled every few pixels
+function spline(c, step = 6) {
+  const out = [c[0]];
+  for (let i = 0; i < c.length - 1; i++) {
+    const p0 = c[i - 1] || c[i], p1 = c[i], p2 = c[i + 1], p3 = c[i + 2] || p2, n = Math.max(2, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let j = 1; j <= n; j++) {
+      const t = j / n, f = k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t ** 3);
+      out.push([f(0), f(1)]);
+    }
+  }
+  return out;
+}
+// one limb along pts, w0 thick where it starts and w1 at its tip; `upto` is the share of the growth it takes (its forks take the rest)
+function limb(g, pts, w0, w1, color, upto = 1, round = false) {
+  const lights = [], segs = [], lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), total = lens.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  lens.forEach((L, i) => {
+    const p = document.createElementNS(NS, 'path'), t = (acc + L / 2) / total, w = w1 + (w0 - w1) * (1 - t) ** 1.5;
+    p.setAttribute('d', `M${pts[i].map(v => v.toFixed(1)).join(' ')} L${pts[i + 1].map(v => v.toFixed(1)).join(' ')}`);
+    p.style.cssText = `stroke:${color};stroke-width:${w.toFixed(2)};fill:none;stroke-linecap:round;stroke-dasharray:${L} ${L};stroke-dashoffset:${L}`;
+    g.appendChild(p); segs.push({ p, L, s: acc / total * upto, e: (acc + L) / total * upto }); acc += L;
+    if (round && w > 2) {   // light along one side, so a thick limb reads as round
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], o = w * .2, nx = (y1 - y0) / L * o, ny = -(x1 - x0) / L * o, h = document.createElementNS(NS, 'path');
+      h.setAttribute('d', `M${(x0 + nx).toFixed(1)} ${(y0 + ny).toFixed(1)} L${(x1 + nx).toFixed(1)} ${(y1 + ny).toFixed(1)}`);
+      h.style.cssText = `stroke:#A98556;stroke-width:${(w * .26 * clamp((acc + 8) / 70)).toFixed(2)};fill:none;opacity:0`; lights.push({ p: h, spine: true, s: acc / total * upto, e: acc / total * upto + .03 });
+    }
+  });
+  for (const h of lights) { g.appendChild(h.p); segs.push(h); }
+  return { segs, kids: [] };
+}
+// a stem that sways gently from side to side on its way down, ending upright at (x, y1)
+function swayTo(x, y0, y1, amp, R) {
+  const n = Math.max(2, Math.round((y1 - y0) / 150)), c = [[x, y0]];
+  for (let i = 1; i < n; i++) c.push([x + (i % 2 ? 1 : -1) * amp * (.55 + R() * .45), y0 + (y1 - y0) * (i + (R() - .5) * .3) / n]);
+  return spline(c.concat([[x, y1]]), 10);
+}
+// a free twig: wanders, then forks in two, d times over
+function twig(g, x, y, a, len, w, d, R, color) {
+  const pts = [[x, y]], n = 5, bend = (R() - .5) * .28;
+  for (let i = 0; i < n; i++) { a += bend + (R() - .5) * .3; x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; pts.push([x, y]); }
+  const t = limb(g, spline(pts, 4), w, w * .62, color, d ? .5 : 1);
+  if (d) for (const side of [-1, 1]) t.kids.push({ at: .5, t: twig(g, x, y, a + side * (.32 + R() * .3), len * (.62 + R() * .2), Math.max(.55, w * .62), d - 1, R, color) });
+  return t;
+}
+// hang a twig on a limb, f of the way along, turning off by `turn` radians
+function sprout(g, t, pts, f, turn, len, w, d, R, color) {
+  const i = Math.max(1, Math.round(f * (pts.length - 1))), [x, y] = pts[i], [xa, ya] = pts[i - 1];
+  t.kids.push({ at: f, t: twig(g, x, y, Math.atan2(y - ya, x - xa) + turn, len, w, d, R, color) });
+}
+// the little spines along a dendrite
+function spines(g, t, pts, R, color, every = 3) {
+  for (let i = 2; i < pts.length - 2; i += every) {
+    if (R() < .35) continue;
+    const [x, y] = pts[i], a = Math.atan2(y - pts[i - 1][1], x - pts[i - 1][0]) + (R() < .5 ? 1.35 : -1.35), l = 3 + R() * 2.5, p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M${x.toFixed(1)} ${y.toFixed(1)} l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`);
+    p.style.cssText = `stroke:${color};stroke-width:.7;opacity:0`; g.appendChild(p); t.segs.push({ p, spine: true, s: i / pts.length, e: i / pts.length + .05 });
+  }
 }
 
 let AX = 400;
@@ -373,7 +434,7 @@ function build() {
   const offerR = rel(root.querySelector('#offer')), ul = rel(tail.querySelector('.pr'));
   const SX = narrow ? 26 : Math.round(ul.x + ul.w / 2), SY = offerR.y + offerR.h * .42;
   const links = [...tail.querySelectorAll('.fl a')].map(rel);
-  const TRUNK_END = Math.min(...links.map(l => l.y)) - 110;
+  const TRUNK_END = Math.min(...links.map(l => l.y)) - (narrow ? 110 : 138);
   const G = (cls) => { const g = document.createElementNS(NS, 'g'); if (cls) g.setAttribute('class', cls); vine.appendChild(g); return g; };
   // 1. the axon from the laptop comes down and ends on the second neuron's apical tuft
   const gA = G();
@@ -413,7 +474,7 @@ function build() {
     const bow = [], h = (yB - yA) * .8;   // an S-curve that leaves and arrives vertically
     for (let i = 0; i <= 28; i++) { const t = i / 28, u = 1 - t; bow.push([SX * (u ** 3 + 3 * u * u * t) + RX * (3 * u * t * t + t ** 3) + Math.sin(t * 17) * 2.5 * Math.sin(Math.PI * t), yA * u ** 3 + 3 * (yA + h) * u * u * t + 3 * (yB - h) * u * t * t + yB * t ** 3]); }
     trees.push({ t: tree(gT, bow, 2.6, 2.3, 1, R, INK, true, .7), a: yA, b: yB });
-    trees.push({ t: tree(gT, wline(RX, yB, RX, TRUNK_END, 7, R, 30), 2.3, 2.0, 0, R, INK, false), a: yB, b: TRUNK_END });
+    trees.push({ t: tree(gT, swayTo(RX, yB, TRUNK_END, 9, R), 2.3, 4.2, 0, R, INK, false), a: yB, b: TRUNK_END });
   }
   [...tail.querySelectorAll('.pr li')].forEach((li, i) => {
     const r = rel(li), right = !narrow && (i % 2 === 1);
@@ -426,12 +487,33 @@ function build() {
   });
   // 5. the roots: the axon spreads into the footer links
   const gF = G();
-  links.forEach((l, k) => {
-    const ex = l.x + l.w / 2, ey = l.y + 2;
-    const pts = wline(RX, TRUNK_END, ex, ey, 10, R, 22);
-    trees.push({ t: tree(gF, pts, 2.0, .9, 1, R, INK), a: TRUNK_END - 20 + k * 6, b: TRUNK_END + 150 + k * 6 });
-    reveals.push({ el: bouton(gF, ex, ey, 2.6, INK), y: TRUNK_END + 150 + k * 6 });
-  });
+  // two great limbs, one to each side; every other link is reached by a branch off the limb on its side
+  const TY = TRUNK_END, row = links.filter(l => l.y < links[0].y + 20), ends = links.map(l => {
+    const e = { x: l.x + l.w / 2, y: l.y + 2 };
+    if (!row.includes(l)) e.via = row.slice(1).map((r, i) => (row[i].x + row[i].w + r.x) / 2).reduce((b, g) => Math.abs(g - e.x) < Math.abs(b - e.x) ? g : b, 1e6);   // wrapped to a second row: pass between two links above
+    return e;
+  }), F0 = TY - 20, F1 = TY + 130;
+  gF.style.opacity = 1; const gB = G('far'); vine.insertBefore(gB, gF);
+  for (const [dx, lift] of [[-330, 64], [390, 70], [-120, 88], [150, 84]]) {   // the paler roots behind, kept above the links
+    const pts = spline([[RX, TY - 4], [RX + dx * .06, TY + lift * .34], [RX + dx * .36, TY + lift * .72], [RX + dx * .7, TY + lift * .8], [RX + dx, TY + lift]]), t = limb(gB, pts, 3.2, .9, SEP);
+    [.3, .5, .68, .84].forEach((f, i) => sprout(gB, t, pts, f, (i % 2 ? 1 : -1) * (.45 + R() * .35), 21, 1.3, 2, R, SEP));
+    trees.push({ t, a: F0, b: F1 });
+  }
+  for (const side of [-1, 1]) {
+    const mine = ends.filter(e => side * ((e.via || e.x) - RX) > 0).sort((a, b) => side * (b.x - a.x)); if (!mine.length) continue;
+    const far = mine[0], D = far.x - RX, H = far.y - TY;
+    const main = spline([[RX, TY - 6], [RX + side * 7, TY + 12], [RX + D * .11, TY + H * .23], [RX + D * .34, TY + H * .3], [RX + D * .6, TY + H * .46], [RX + D * .84, TY + H * .62], [far.x, far.y]]);
+    const m = limb(gF, main, 4.4, 1.1, INK, 1, true); spines(gF, m, main.slice(0, Math.round(main.length * .92)), R, INK, 4);
+    [.22, .45, .66, .8].forEach((f, i) => sprout(gF, m, main, f, -side * (.55 + R() * .35), 30 - i * 4, 1.5 - i * .15, 2, R, INK));
+    trees.push({ t: m, a: F0, b: F1 }); reveals.push({ el: bouton(gF, far.x, far.y, 3, INK), y: F1 });
+    mine.slice(1).forEach(e => {
+      const tx = e.via || e.x, sx = RX + (tx - RX) * .56, i = main.reduce((b, p, j) => Math.abs(p[0] - sx) < Math.abs(main[b][0] - sx) ? j : b, 0), [x0, y0] = main[i], f = i / (main.length - 1), h = (e.via ? row[0].y : e.y) - y0;
+      const pts = spline([[x0, y0], [x0 + (tx - x0) * .42, y0 + h * .2], [x0 + (tx - x0) * .86, y0 + h * .58]].concat(e.via ? [[tx, y0 + h * .9], [tx, row[0].y + row[0].h * .9]] : [], [[e.x, e.y]]));
+      const t = limb(gF, pts, 4.4 - 2.4 * f, 1, INK); spines(gF, t, pts, R, INK, 4);
+      sprout(gF, t, pts, .4 + R() * .12, (R() < .5 ? 1 : -1) * (.7 + R() * .3), 17, 1, 1, R, INK);
+      m.kids.push({ at: f * .9, t }); reveals.push({ el: bouton(gF, e.x, e.y, 3, INK), y: F1 });
+    });
+  }
   const sig = document.createElementNS(NS, 'circle'); sig.setAttribute('r', 5); sig.style.fill = LAP; sig.style.opacity = 0; vine.appendChild(sig); SIG.el = sig;
   // the other blocks: reached when the line reaches their height
   for (const el of els) { const k = el.dataset.a; if (k !== 'li') reveals.push({ el, y: rel(el).y - 40, text: true, block: true }); }

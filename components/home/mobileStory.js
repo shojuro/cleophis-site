@@ -68,6 +68,7 @@ function tree(g, pts, w0, w1, depth, R, color, spines = true, maxF = .83) {
   return { segs, kids };
 }
 function setTree(t, g) {
+  if (t.g === g) return; t.g = g;   // finished or not yet started: nothing to redraw
   for (const s of t.segs) {
     const f = seg(g, s.s, s.e);
     if (s.spine) s.p.style.opacity = f; else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }   // hidden, or its round cap shows as a dot
@@ -85,6 +86,66 @@ function somaPath(x, y, r, R) {
     d += (k ? ' L' : 'M') + (x + Math.cos(a) * rr * .9).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1);
   }
   return d + ' Z';
+}
+
+// --- the roots at the foot of the page: thick, tapering limbs that sway, fork, and sit in front of paler ones
+// a smooth curve through the given points, sampled every few pixels
+function spline(c, step = 6) {
+  const out = [c[0]];
+  for (let i = 0; i < c.length - 1; i++) {
+    const p0 = c[i - 1] || c[i], p1 = c[i], p2 = c[i + 1], p3 = c[i + 2] || p2, n = Math.max(2, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let j = 1; j <= n; j++) {
+      const t = j / n, f = k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t ** 3);
+      out.push([f(0), f(1)]);
+    }
+  }
+  return out;
+}
+// one limb along pts, w0 thick where it starts and w1 at its tip; `upto` is the share of the growth it takes (its forks take the rest)
+function limb(g, pts, w0, w1, color, upto = 1, round = false) {
+  const lights = [], segs = [], lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), total = lens.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  lens.forEach((L, i) => {
+    const p = document.createElementNS(NS, 'path'), t = (acc + L / 2) / total, w = w1 + (w0 - w1) * (1 - t) ** 1.5;
+    p.setAttribute('d', `M${pts[i].map(v => v.toFixed(1)).join(' ')} L${pts[i + 1].map(v => v.toFixed(1)).join(' ')}`);
+    p.style.cssText = `stroke:${color};stroke-width:${w.toFixed(2)};fill:none;stroke-linecap:round;stroke-dasharray:${L} ${L};stroke-dashoffset:${L}`;
+    g.appendChild(p); segs.push({ p, L, s: acc / total * upto, e: (acc + L) / total * upto }); acc += L;
+    if (round && w > 2) {   // light along one side, so a thick limb reads as round
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], o = w * .2, nx = (y1 - y0) / L * o, ny = -(x1 - x0) / L * o, h = document.createElementNS(NS, 'path');
+      h.setAttribute('d', `M${(x0 + nx).toFixed(1)} ${(y0 + ny).toFixed(1)} L${(x1 + nx).toFixed(1)} ${(y1 + ny).toFixed(1)}`);
+      h.style.cssText = `stroke:#A98556;stroke-width:${(w * .26 * clamp((acc + 8) / 70)).toFixed(2)};fill:none;opacity:0`; lights.push({ p: h, spine: true, s: acc / total * upto, e: acc / total * upto + .03 });
+    }
+  });
+  for (const h of lights) { g.appendChild(h.p); segs.push(h); }
+  return { segs, kids: [] };
+}
+// a stem that sways gently from side to side on its way down, ending upright at (x, y1)
+function swayTo(x, y0, y1, amp, R) {
+  const n = Math.max(2, Math.round((y1 - y0) / 150)), c = [[x, y0]];
+  for (let i = 1; i < n; i++) c.push([x + (i % 2 ? 1 : -1) * amp * (.55 + R() * .45), y0 + (y1 - y0) * (i + (R() - .5) * .3) / n]);
+  return spline(c.concat([[x, y1]]), 10);
+}
+// a free twig: wanders, then forks in two, d times over
+function twig(g, x, y, a, len, w, d, R, color) {
+  const pts = [[x, y]], n = 5, bend = (R() - .5) * .28;
+  for (let i = 0; i < n; i++) { a += bend + (R() - .5) * .3; x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; pts.push([x, y]); }
+  const t = limb(g, spline(pts, 4), w, w * .62, color, d ? .5 : 1);
+  if (d) for (const side of [-1, 1]) t.kids.push({ at: .5, t: twig(g, x, y, a + side * (.32 + R() * .3), len * (.62 + R() * .2), Math.max(.55, w * .62), d - 1, R, color) });
+  return t;
+}
+// hang a twig on a limb, f of the way along, turning off by `turn` radians
+function sprout(g, t, pts, f, turn, len, w, d, R, color) {
+  const i = Math.max(1, Math.round(f * (pts.length - 1))), [x, y] = pts[i], [xa, ya] = pts[i - 1];
+  t.kids.push({ at: f, t: twig(g, x, y, Math.atan2(y - ya, x - xa) + turn, len, w, d, R, color) });
+}
+// the little spines along a dendrite
+function spines(g, t, pts, R, color, every = 3) {
+  for (let i = 2; i < pts.length - 2; i += every) {
+    if (R() < .35) continue;
+    const [x, y] = pts[i], a = Math.atan2(y - pts[i - 1][1], x - pts[i - 1][0]) + (R() < .5 ? 1.35 : -1.35), l = 3 + R() * 2.5, p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M${x.toFixed(1)} ${y.toFixed(1)} l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`);
+    p.style.cssText = `stroke:${color};stroke-width:.7;opacity:0`; g.appendChild(p); t.segs.push({ p, spine: true, s: i / pts.length, e: i / pts.length + .05 });
+  }
 }
 
 
@@ -167,19 +228,34 @@ function build() {
   SIG = { path: wline(GX, QY - 120, GX, QY, 1, R, 6).concat(od.slice(1)), a: QY - 160, b: QY + 30 };
   // 6. the trunk down the margin with a branch to each benefit, then roots into the footer links
   const links = $$('.fl a').map(rel), lis = $$('.pr li');
-  const TE = links[0].y - 70;
+  const TE = links[0].y - 96, YE = links[links.length - 1].y + links[0].h / 2;
   const g6 = grp();
-  add(g6, wline(GX, QY + 10, GX, TE, 4, R, 30), 2.6, 2.0, 0, QY, TE);
+  const lb = rel(lis[lis.length - 1]), YL = lb.y + lb.h;   // upright past the benefits, then swaying down beside the founder and the questions
+  add(g6, wline(GX, QY + 10, GX, YL, 4, R, 30), 2.6, 2.8, 0, QY, YL);
+  add(g6, swayTo(GX, YL, TE, 7, R), 2.8, 4.6, 0, YL, TE);
   lis.forEach((li, i) => {
     const r = rel(li), ey = r.y + r.h / 2, ry = ey - 30;
     add(g6, wline(GX, ry, r.x - 6, ey, 4, R, 10), 2.0, 1.0, 1, ry - 30, ey, true, .5);
     reveals.push({ el: bouton(g6, r.x - 6, ey, 2.8, INK), y: ey });
     reveals.push({ el: li, y: ry - 10, text: true });
   });
+  // the roots: one thick stem sways down beside the links and sends a branch to each, in front of a paler one
+  const room = links[0].x - GX, HT = YE - TE, gB = grp(), gF = grp(); gB.setAttribute('class', 'far');
+  const back = spline([[GX + 2, TE - 30], [GX + room * .34, TE + HT * .12], [GX - 6, TE + HT * .34], [GX + room * .4, TE + HT * .58], [GX + 4, TE + HT * .8], [GX + room * .3, YE + 46]]), bt = limb(gB, back, 3, .9, SEP);
+  for (const [f, s] of [[.12, -1], [.24, 1], [.4, -1], [.55, 1], [.7, -1], [.85, 1]]) sprout(gB, bt, back, f, s * (.5 + R() * .3), f < .2 || s > 0 ? 34 : 17, 1.6, f < .2 || s > 0 ? 3 : 2, R, SEP);
+  trees.push({ t: bt, a: TE - 20, b: YE + 40 });
+  const sway = [.1, .3, .12, .36, .2, .3], stem = spline([[GX, TE - 4], [GX + 1, TE + 14]].concat(sway.map((s, i) => [GX + room * s, TE + HT * (i + 1) / (sway.length + .6)]))), st = limb(gF, stem, 4.8, 1.5, INK, 1, true);
+  spines(gF, st, stem, R, INK, 4);
+  [.06, .2, .36, .5, .66, .8].forEach((f, i) => sprout(gF, st, stem, f, .65 + R() * .45, 30 - i * 2, 1.9 - i * .15, 2, R, i % 2 ? '#5A4D3F' : INK));
+  trees.push({ t: st, a: TE - 10, b: YE });
   links.forEach((l, j) => {
-    const ey = l.y + l.h / 2;
-    add(g6, wline(GX, TE, l.x - 8, ey, 5, R, 12), 1.8, .9, j < 2 ? 1 : 0, TE - 10 + j * 8, ey + 20, true, .5);
-    reveals.push({ el: bouton(g6, l.x - 8, ey, 2.4, INK), y: ey + 20 });
+    const ey = l.y + l.h / 2, x1 = l.x - 11, top = Math.max(TE + 8, ey - 46 - (j * 17) % 15), end = stem[stem.length - 1];
+    const i = stem.reduce((b, p, k) => Math.abs(p[1] - top) < Math.abs(stem[b][1] - top) ? k : b, 0), [x0, y0] = top > end[1] ? end : stem[i], w = Math.max(1.5, 3.2 - 1.5 * i / stem.length);
+    const pts = spline([[x0, y0], [x0 + (x1 - x0) * .2, y0 + (ey - y0) * .42], [x0 + (x1 - x0) * .58, y0 + (ey - y0) * .84], [x1, ey]], 5), t = limb(gF, pts, w, 1, INK);
+    spines(gF, t, pts, R, INK, 4);
+    sprout(gF, t, pts, .5, (j % 2 ? -1 : 1) * (.7 + R() * .3), 13, 1, 1, R, INK);
+    trees.push({ t, a: y0, b: ey + 24 });
+    reveals.push({ el: bouton(gF, x1, ey, 2.8, INK), y: ey + 24 });
   });
   const sig = document.createElementNS(NS, 'circle'); sig.setAttribute('r', 4.5); sig.style.fill = LAP; sig.style.opacity = 0; svg.appendChild(sig); SIG.el = sig;
   for (const el of $$('.g')) if (!el.matches('.pr li')) reveals.push({ el, y: rel(el).y + 10, text: true });
