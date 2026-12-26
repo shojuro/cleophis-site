@@ -1,4 +1,3 @@
-import '../fonts.css';
 import './coops.css';
 import CoopsPage from '../../components/CoopsPage';
 

@@ -1,4 +1,3 @@
-import '../fonts.css';
 import './download.css';
 import DownloadPage from '../../components/DownloadPage';
 
