@@ -50,6 +50,8 @@
 .sh-panel{position:absolute;left:0;right:0;top:100%;padding:8px var(--sh-gutter,var(--gutter)) 20px;background:var(--c-ground);box-shadow:0 24px 30px -24px rgba(60,40,20,.55);display:flex;flex-direction:column}
 .sh-panel .lnk{min-height:52px;font-size:var(--t-20);border-bottom:1px solid var(--c-rule)}
 .sh-panel .lnk:last-child{border-bottom:0}
+/* the smallest phones: everything in the header still fits on one line */
+@media (max-width:374px){.sh-in{gap:8px;padding:0 16px}.sh-brand{gap:7px;font-size:19px}.sh-brand svg{width:26px;height:26px}.sh .btn{padding-left:12px;padding-right:12px}.sh-menu>summary{gap:6px;padding:0 8px;margin-right:-8px}}
 @media (min-width:860px){
   .sh-links{display:flex;align-items:center;gap:28px;margin-left:auto}
   .sh-end{margin-left:28px}
