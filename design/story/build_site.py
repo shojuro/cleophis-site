@@ -3,7 +3,9 @@
 # Needs: pip install Hershey-Fonts playwright, plus Google Chrome (or set CHROME=/path/to/chrome).
 # Fonts are copied from npm @fontsource packages if FONTSOURCE points to a node_modules/@fontsource folder;
 # otherwise the files already in public/fonts are kept.
-import json, os, re, shutil, sys, gzip
+import builtins, json, os, re, shutil, sys, gzip
+def open(path, mode='r'):   # same bytes on every system
+    return builtins.open(path, mode) if 'b' in mode else builtins.open(path, mode, encoding='utf-8', newline='\n' if 'w' in mode else None)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
@@ -61,7 +63,7 @@ FOUNDER = ('<section class="founder g" aria-labelledby="founder-h"><h2 id="found
            'He built the offline tutor himself.</p>'
            '<p class="more"><a href="/how-it-works#h-who">More about who built it</a></p></section>')
 LINKS = [('Download', '/download'), ('How it works', '/how-it-works'), ('Feedback', '/feedback'), ('Privacy', '/privacy'),
-         ('For co-ops', '/co-ops'), ('For investors', '/investors'), ('Have a code?', '/download#code'), ('Contact: hello@cleophis.com', 'mailto:hello@cleophis.com')]
+         ('Subjects', '/how-it-works#h-subjects'), ('For co-ops', '/co-ops'), ('For investors', '/investors'), ('Have a code?', '/download#code'), ('Contact: hello@cleophis.com', 'mailto:hello@cleophis.com')]
 
 # ------------------------------------------------------------------ desktop: externalize the neuron fields
 stage = D['STAGE']
@@ -108,9 +110,8 @@ tail = re.sub(r'<nav aria-label="Footer" class="fl">.*?</nav>',
               '<nav aria-label="Footer" class="fl">%s</nav>' % ''.join('<a class="g" data-a="fl" href="%s">%s</a>' % (h, t) for t, h in LINKS), tail, flags=re.S)
 tail = tail.replace('</div></main>', '</div>')   # the page supplies <main>
 
-NAV_D = ('<header class="nav"><a class="brand" href="#top">%s<span>Cleophis</span></a>'
-         '<nav class="links" aria-label="Main"><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="#get">Pricing</a><a class="btn" href="/download">Download</a></nav></header>') % crown()
-DESK_HTML = NAV_D + '<div id="top" class="story-root"><section class="story" aria-label="What Cleophis is"><div class="pin"><div id="stage">%s</div></div></section>%s' % (stage, tail)
+# the header is components/SiteHeader.jsx, shared with every other page
+DESK_HTML = '<div id="top" class="story-root"><section class="story" aria-label="What Cleophis is"><div class="pin"><div id="stage">%s</div></div></section>%s' % (stage, tail)
 
 # ------------------------------------------------------------------ phone: content edits, then prefix every id with m-
 body = P.BODY % dict(crown=crown(), ring=P.ring_html(), book=P.book_html(), neuron=P.neuron_html(), desk=P.desk_html(),
@@ -191,32 +192,45 @@ def scope_css(css, scope):
 
 DESK_CSS_RAW = (D['CSS'] + D['CSS2']).replace('.txt h2', '.txt h1,.txt h2')
 FAQ_CSS = '''
-.founder{margin-top:56px;position:relative;z-index:2}
-.founder h2{margin:0 0 12px;font:500 34px/1.1 'Cormorant Garamond',Georgia,serif}
-.founder blockquote{margin:0;padding:0 0 0 16px;border-left:2px solid #8A6136}
-.founder blockquote p{margin:0;font:italic 500 21px/1.4 'Cormorant Garamond',Georgia,serif;color:#1C1814}
-.founder .sig{display:block;margin:14px 0 0 12px;max-width:100%;height:auto}
-.founder .who{margin:10px 0 0;font-size:16px;line-height:1.5;color:#3B332B}
-.founder .more{margin-top:10px}
-.faq{margin-top:56px}
-.faq h2{margin:0 0 14px;font:500 34px/1.1 'Cormorant Garamond',Georgia,serif}
-.faq .q{border-top:1px solid rgba(138,97,54,.45)}
-.faq .q:last-child{border-bottom:1px solid rgba(138,97,54,.45)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;padding:8px 0;font:600 18px/1.3 'Source Sans 3',system-ui,sans-serif}
+.founder{margin-top:72px;position:relative;z-index:2}
+.founder h2,.faq h2{margin:0 0 16px;font:500 34px/1.1 var(--f-display);letter-spacing:-.005em}
+.founder blockquote{margin:0;padding:0 0 0 16px;border-left:2px solid var(--c-sepia)}
+.founder blockquote p{margin:0;font:italic 500 20px/1.45 var(--f-display);color:var(--c-ink)}
+.founder .sig{display:block;margin:16px 0 0 12px;max-width:100%;height:auto}
+.founder .who{margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--c-ink2)}
+.founder .more{margin-top:8px}
+.faq{margin-top:72px;position:relative;z-index:2}
+.faq .q{border-top:1px solid var(--c-rule)}
+.faq .q:last-child{border-bottom:1px solid var(--c-rule)}
+.faq summary{position:relative;isolation:isolate;list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:8px 0;font:600 17px/1.3 var(--f-sans);-webkit-tap-highlight-color:transparent}
+.faq summary::before{content:"";position:absolute;inset:0 -12px;z-index:-1;border-radius:var(--r-control);background:var(--c-card);opacity:0;transition:opacity var(--d-press) var(--ease)}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font:400 26px/1 'Source Serif 4',Georgia,serif;color:#123C69;flex:none;transition:transform .2s}
+.faq summary::after{content:"+";font:400 26px/1 var(--f-serif);color:var(--c-lapis);flex:none;transition:transform var(--d-lift) var(--ease)}
 .faq details[open] summary::after{transform:rotate(45deg)}
-.faq .q p{margin:0 0 16px;font-size:17px;line-height:1.55;color:#3B332B}
-.more{margin:18px 0 0}
-.more a{font-weight:600;color:#123C69}
+.faq summary:active::before{opacity:1}
+.faq .q p{margin:0 0 20px;max-width:var(--measure);font-size:17px;line-height:var(--lh-text);color:var(--c-ink2)}
+.more{margin:12px 0 0}
+.more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--c-lapis)}
+@media (hover:hover){.faq summary:hover{color:var(--c-lapis)}.faq summary:hover::before{opacity:1}}
+@media (prefers-reduced-motion:no-preference){.faq details[open] p{animation:story-answer 300ms var(--ease)}}
+@media (prefers-reduced-motion:reduce){.faq summary::before,.faq summary::after{transition:none}}
 '''
+# Which story shows. The phone story is laid out as an ordinary page, so it is also what people get
+# when scripts are off (scripting:none) or never arrive (html.no-story, set in app/page.jsx).
+WIDE = '(min-width:1000px) and (min-aspect-ratio:5/4)'
+FALLBACK = '%(on)s.home-d,%(on)s.lnk.only-d{display:none!important}%(on)s.home-m{display:block!important;max-width:760px;margin:0 auto!important}%(on)s.lnk.only-m{display:inline-flex!important}'
 SWITCH = '''
-html:has(.home){background:#E8D3A8;scroll-padding-top:72px}
-html:has(.home) body{margin:0;background:#E8D3A8}
-.home-d{display:none}
-@media (min-width:1000px) and (min-aspect-ratio:5/4){.home-d{display:block}.home-m{display:none}}
+html:has(.home){background:var(--c-ground);scroll-padding-top:calc(var(--header) + 16px)}
+html:has(.home) body{margin:0;background:var(--c-ground)}
+body:has(.home) .sh{margin-bottom:calc(-1 * var(--header))}
+.home-d,.only-d{display:none!important}
+@media WIDE{.home-d{display:block!important}.lnk.only-d{display:inline-flex!important}.home-m,.only-m{display:none!important}
+body:has(.home){--sh-gutter:max(20px,calc(50vw - 624 * min(100vw / 1440, 100vh / 900)))}}
+@media (scripting:none){FALLBACK_A}
+FALLBACK_B
 @media (prefers-reduced-motion:no-preference){html:has(.home){scroll-behavior:smooth}}
-'''
+@keyframes story-answer{from{opacity:0;transform:translateY(-4px)}}
+'''.replace('WIDE', WIDE).replace('FALLBACK_A', FALLBACK % dict(on='')).replace('FALLBACK_B', FALLBACK % dict(on='html.no-story '))
 F = os.environ.get('FONTSOURCE', '').rstrip('/') + '/'
 FONTS = [('Cormorant Garamond', 500, 'normal', 'cormorant-garamond', 'latin-500-normal'), ('Cormorant Garamond', 600, 'normal', 'cormorant-garamond', 'latin-600-normal'),
          ('Cormorant Garamond', 500, 'italic', 'cormorant-garamond', 'latin-500-italic'), ('Source Sans 3', 400, 'normal', 'source-sans-3', 'latin-400-normal'),
@@ -232,8 +246,12 @@ for fam, w, st, pkg, f in FONTS:
 open(SITE + '/app/fonts.css', 'w').write('/* Self-hosted fonts for the new design (homepage and /how-it-works). Generated by build_site.py. */\n' + '\n'.join(ff) + '\n')
 HOME_CSS = ('/* Homepage: the scroll story. Generated by build_site.py from the design prototypes; edit there, not here. */\n'
             + SWITCH
-            + scope_css(DESK_CSS_RAW + FAQ_CSS + '.faq{max-width:440px}.tail .more,.tail .faq{position:relative;z-index:2}', '.home-d')
-            + scope_css(MOB_CSS + FAQ_CSS + '.faq.blk-in{padding:0;margin-top:48px}.faq h2{font-size:34px}#m-nbox{max-width:560px;margin-left:auto;margin-right:auto}', '.home-m'))
+            + scope_css(DESK_CSS_RAW + FAQ_CSS + '.tail .faq{max-width:440px}.tail .more{position:relative;z-index:2}', '.home-d')
+            + scope_css(MOB_CSS + FAQ_CSS + '.faq.blk-in{padding:0}.faq h2{font-size:34px}#m-nbox{max-width:560px;margin-left:auto;margin-right:auto}', '.home-m'))
+# shared values from app/tokens.css in place of the prototypes' literals
+for lit, tok in [("'Cormorant Garamond', Georgia, serif", 'var(--f-display)'), ("'Source Serif 4', Georgia, serif", 'var(--f-serif)'), ("'Source Sans 3', system-ui, sans-serif", 'var(--f-sans)'),
+                 ('#E8D3A8', 'var(--c-ground)'), ('#D7BC88', 'var(--c-desk)'), ('#1C1814', 'var(--c-ink)'), ('#3B332B', 'var(--c-ink2)'), ('#123C69', 'var(--c-lapis)'), ('#8A6136', 'var(--c-sepia)')]:
+    HOME_CSS = HOME_CSS.replace(lit, tok)
 open(SITE + '/app/home.css', 'w').write(HOME_CSS)
 
 # ------------------------------------------------------------------ JS modules

@@ -70,7 +70,7 @@ function tree(g, pts, w0, w1, depth, R, color, spines = true, maxF = .83) {
 function setTree(t, g) {
   for (const s of t.segs) {
     const f = seg(g, s.s, s.e);
-    if (s.spine) s.p.style.opacity = f; else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }
+    if (s.spine) s.p.style.opacity = f; else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }   // hidden, or its round cap shows as a dot
   }
   for (const k of t.kids) setTree(k.t, seg(g, k.at, 1));
 }
@@ -228,7 +228,6 @@ function update() {
   const o = RM ? 1 : seg(tip, SIG.b - 20, SIG.b + 140);
   frame.style.strokeDashoffset = (1 - seg(o, 0, .5)).toFixed(3);
   offerEl.style.setProperty('--st', seg(o, .45, .85).toFixed(3));
-  $('#m-nav').classList.toggle('sc', scrollY > 8);
 }
 let tk = false;
 addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { update(); tk = false; }); } }, { passive: true });

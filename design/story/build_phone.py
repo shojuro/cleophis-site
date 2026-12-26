@@ -60,7 +60,6 @@ LINKS = [('Download', 'https://cleophis.com/download'), ('Feedback', 'https://cl
          ('hello@cleophis.com', 'mailto:hello@cleophis.com')]
 
 BODY = '''
-<header class="nav" id="nav"><a class="brand" href="#top">%(crown)s<span>Cleophis</span></a><a class="btn sm" href="#get">$5 founding</a></header>
 <main id="top">
 <svg id="line" aria-hidden="true"></svg>
 <section class="blk hero g" id="b1">
@@ -80,18 +79,17 @@ BODY = '''
   <p>Questions, homework and conversations stay on your own device. No tracking, no usage reports.</p>
   <p class="why">The name comes from Cleophis, the queen who defended Massaga and kept her throne.</p></section>
 <section class="blk price" id="get">
-  <div class="bgn" aria-hidden="true" style="right:-120px;top:-40px">%(bg1)s</div>
   <h2 class="g">Tutoring, without the tutoring bill.</h2>
   <div class="found g" id="offer"><svg class="frame" aria-hidden="true"><rect x="1" y="1" width="99%%" height="98%%" rx="6" pathLength="1"></rect></svg>
     <div class="found-k">Founding families</div>
     <div class="big"><span class="was"><span class="sr">Regular price </span>$10</span><b><span class="sr">Founding price </span>$5</b><span class="per">a month, for as long as you stay subscribed</span></div>
     <p>For the first 100 families to subscribe. Applied automatically in the app, nothing to enter.</p></div>
   <div class="cta g"><a class="btn" href="https://cleophis.com/download">Download for Windows</a><span>Free to install. You pay in the app when you pick your first subject.</span></div>
-  <ul class="pr">%(items)s</ul>
+  <div class="prw"><div class="bgn" aria-hidden="true" style="right:-112px;top:-10px">%(bg1)s</div><ul class="pr">%(items)s</ul></div>
   <p class="note g">After the first 100 families, Cleophis is $10 a month, everything included. A human tutor runs about $60 an hour.</p>
 </section>
 <footer class="foot">
-  <div class="bgn" aria-hidden="true" style="left:-150px;top:-60px">%(bg2)s</div>
+  <div class="bgn" aria-hidden="true" style="right:-96px;top:150px">%(bg2)s</div>
   <nav aria-label="Footer" class="fl">%(links)s</nav>
   <div class="fb g"><a class="brand" href="#top">%(crown)s<span>Cleophis</span></a><div class="small">Downloaded, not streamed.</div><div class="small">&#169; 2026 Cleophis</div></div>
 </footer>
@@ -99,30 +97,28 @@ BODY = '''
 '''
 
 CSS = '''
-:root{--g:%(g)s;--ink:%(ink)s;--ink2:#3B332B;--sep:%(sep)s;--lap:%(lap)s;--cream:%(cream)s;--desk:#D7BB87;--gut:22px;--pl:48px}
+:root{--g:var(--c-ground);--ink:var(--c-ink);--ink2:var(--c-ink2);--sep:var(--c-sepia);--lap:var(--c-lapis);--cream:var(--c-cream);--desk:var(--c-desk);--gut:22px;--pl:48px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%%}
+html{-webkit-text-size-adjust:100%%}
 body{margin:0;background:var(--g);color:var(--ink);font:17px/1.55 %(sans)s;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-underline-offset:3px;text-decoration-color:rgba(28,24,20,.35)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--lap);outline-offset:2px}
+a:hover{color:var(--lap);text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lap);outline-offset:3px;border-radius:var(--r-control)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:var(--g);border-bottom:1px solid transparent;transition:border-color .3s}
-.nav.sc{border-bottom-color:rgba(138,97,54,.35)}
-.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:600 21px %(serif)s}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:600 22px %(serif)s;min-height:44px}
 .brand svg{width:28px;height:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:4px;background:var(--lap);color:var(--cream)!important;font-weight:600;text-decoration:none;white-space:nowrap}
-.btn.sm{min-height:38px;padding:0 14px;font-size:15px}
-main{position:relative;padding-top:56px;overflow:hidden}
+.btn{color:var(--cream)}
+.story-root{position:relative;padding-top:var(--header);overflow:hidden}
 #line{position:absolute;left:0;top:0;z-index:1;overflow:visible;pointer-events:none}
 .blk{position:relative;z-index:2;padding:0 20px 0 var(--pl)}
 h1,.blk h2{margin:0;font-family:%(corm)s;font-weight:500;letter-spacing:-.005em;text-wrap:balance}
 h1{font-size:clamp(42px,12vw,54px);line-height:1.0}
 .blk h2{font-size:clamp(36px,10.4vw,46px);line-height:1.02}
-.blk p{margin:16px 0 0;font-size:18px;color:var(--ink2);text-wrap:pretty}
-.hero{padding-top:26px}
+.blk p{margin:16px 0 0;font-size:17px;line-height:var(--lh-text);color:var(--ink2);text-wrap:pretty}
+.hero{padding-top:24px}
 .cta{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:24px}
-.cta span{font-size:15px;color:var(--ink2)}
-.why{font:italic 500 21px/1.35 %(corm)s!important;color:var(--ink2)}
+.cta span{font-size:16px;line-height:1.45;color:var(--ink2)}
+.why{font:italic 500 20px/1.4 %(corm)s!important;color:var(--ink2)}
 /* ring */
 #shelf{position:relative;z-index:2;margin-top:28px;height:calc(250px * var(--rs,1) + 80px)}
 #ringwrap{position:relative;height:calc(250px * var(--rs,1));perspective:900px;perspective-origin:50%% -30%%}
@@ -148,7 +144,8 @@ h1{font-size:clamp(42px,12vw,54px);line-height:1.0}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{transform:rotateY(180deg);background:#E7D3A6;border-radius:3px 0 0 3px;box-shadow:inset 0 0 0 10px #E0C99A}
 /* neuron + desk */
-#nbox{position:relative;z-index:0;margin-top:6px}
+#b3{margin-top:56px}
+#nbox{position:relative;z-index:0;margin-top:16px}
 #nsvg{display:block;width:100%%;height:auto}
 #deskbox{position:relative;z-index:2;height:calc(%(dh)dpx * var(--dk,1));overflow:visible}
 #deskscene{position:absolute;left:0;top:0;width:%(dw)dpx;height:%(dh)dpx;transform-origin:0 0;transform:scale(var(--dk,1))}
@@ -157,29 +154,31 @@ h1{font-size:clamp(42px,12vw,54px);line-height:1.0}
 #b4{margin-top:18px}
 /* price */
 .price{margin-top:70px}
-.bgn{position:absolute;width:300px;height:320px;opacity:.6;z-index:-1;pointer-events:none}
+.prw{position:relative}
+.bgn{position:absolute;width:230px;height:245px;opacity:.5;z-index:-1;pointer-events:none}
 .bgn svg{width:100%%;height:100%%}
-.found{position:relative;margin:24px 0 0;padding:22px 20px 18px;background:#EFDDB6;border-radius:6px}
+.found{position:relative;margin:24px 0 0;padding:20px;background:var(--c-card);border-radius:var(--r-card);box-shadow:var(--shadow-card)}
 .found .frame{position:absolute;inset:0;width:100%%;height:100%%;overflow:visible;pointer-events:none}
 .found .frame rect{fill:none;stroke:var(--lap);stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:0}
 .found-k{font:600 20px/1.2 %(serif)s;color:var(--lap)}
 .found p{margin:8px 0 0;font-size:16px}
 .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:8px 0 2px;font-family:%(serif)s}
-.big b{font-weight:600;font-size:76px;line-height:1;color:var(--lap);letter-spacing:-.02em}
-.was{position:relative;font-size:36px;line-height:1}
-.was::after{content:"";position:absolute;left:-4px;right:-4px;top:54%%;height:2.5px;background:%(ox)s;transform:rotate(-8deg) scaleX(var(--st,1));transform-origin:left center}
+.big b{font-weight:600;font-size:64px;line-height:1;color:var(--lap);letter-spacing:-.02em}
+.was{position:relative;font-size:34px;line-height:1;color:var(--ink2)}
+.was::after{content:"";position:absolute;left:-4px;right:-4px;top:52%%;height:2.5px;background:var(--c-oxblood);transform:rotate(-8deg) scaleX(var(--st,1));transform-origin:left center}
 .per{flex-basis:100%%;font:600 16px %(sans)s;color:var(--ink2)}
 .price .cta{margin-top:22px}
 .pr{list-style:none;margin:34px 0 0;padding:0}
-.pr li{position:relative;padding:8px 0 8px 8px;margin-bottom:22px;font-size:18px}
+.pr li{position:relative;padding:8px 0 8px 8px;margin-bottom:20px;font-size:17px}
 .note{font-size:16px!important}
 .foot{position:relative;z-index:2;padding:120px 20px 56px var(--pl);display:flex;flex-direction:column;gap:36px}
-.fl{display:flex;flex-direction:column;gap:14px}
-.fl a{font-size:16px;align-self:flex-start;padding:2px 0}
+.fl{display:flex;flex-direction:column;gap:0}
+.fl a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;align-self:flex-start}
 .fb{display:flex;flex-direction:column;gap:2px}
 .small{font-size:14px;color:var(--ink2)}
 /* motion */
 .grow .g{opacity:0;transform:translateY(10px)}
+.grow .g:focus-within,.grow .g:focus{opacity:1!important;transform:none!important}
 @media (min-width:600px){:root{--pl:64px}.blk{padding-right:48px;max-width:640px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 ''' % dict(g=GROUND, ink=INK, sep=SEPIA, lap=LAPIS, cream=CREAM, sans=SANS, serif=SERIF, corm=CORM, gold=GOLD, ox=OX,
@@ -337,7 +336,6 @@ function update() {
   const o = RM ? 1 : seg(tip, SIG.b - 20, SIG.b + 140);
   frame.style.strokeDashoffset = (1 - seg(o, 0, .5)).toFixed(3);
   offerEl.style.setProperty('--st', seg(o, .45, .85).toFixed(3));
-  $('#nav').classList.toggle('sc', scrollY > 8);
 }
 let tk = false;
 addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { update(); tk = false; }); } }, { passive: true });
@@ -350,7 +348,6 @@ lastW = innerWidth; sizes(); build();
 '''
 tail_js = open(os.path.join(HERE, 'tail.js')).read()
 helpers = tail_js[tail_js.index('function rng'):tail_js.index('let AX')]
-helpers = helpers.replace("else s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1);", "else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }")
 assert 'visibility' in helpers
 JS = JS.replace('__TREE__', helpers)
 

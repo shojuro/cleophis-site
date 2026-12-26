@@ -24,6 +24,8 @@ export default function HomeRunner() {
       const mod = desktop ? await import('./desktopStory') : await import('./mobileStory');
       if (id !== run) return; // the screen changed again while loading
       stop = mod.init(root);
+      window.__story = true;
+      document.documentElement.classList.remove('no-story');
       // Links like /#get name the desktop section; the phone copy of it is #m-get.
       const hash = decodeURIComponent(window.location.hash.slice(1));
       if (hash && !desktop) {

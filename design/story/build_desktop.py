@@ -275,7 +275,7 @@ STAGE = ''.join([
     field('mid', 9, 47, (1.0, 1.3), SEPIA, 0.9, EXCL3),
     DESK_SVG,
     STILL_SVG,
-    '<ellipse id="ringshadow" cx="1060" cy="612" rx="320" ry="22" style="fill:rgba(28,24,20,0.10)"></ellipse>',
+    '<ellipse id="ringshadow" cx="1060" cy="660" rx="320" ry="22" style="fill:rgba(28,24,20,0.10)"></ellipse>',
         '<g id="thread"><path id="tline" d="M-1200 640 L2640 640" style="fill:none;stroke:%s;stroke-width:1.5;transform-origin:1060px 640px"></path>%s'
     '<g id="signals" style="fill:%s;opacity:0"><circle r="4" cx="0" cy="640"></circle><circle r="4" cx="0" cy="640"></circle><circle r="4" cx="0" cy="640"></circle></g></g>' % (SEPIA, sprouts(), LAPIS),
     field('near', 6, 59, (1.3, 1.6), INK, 1, EXCL3),
@@ -286,7 +286,7 @@ STAGE = ''.join([
     book_html(),
     laptop_html(),
     '<svg id="arbor-svg" aria-hidden="true" width="1440" height="900" viewBox="0 0 1440 900" style="position:absolute;left:0;top:0;pointer-events:none;overflow:visible"><g id="arbor" style="opacity:0">%s</g>%s</svg>' % (terminal_arbor(), BEND_SVG),
-    text('t1', 'A tutor that lives on your family&#8217;s shelf.', 'Cleophis is a library of subject tutors that runs on your own computer. Algebra I is on the shelf today, with more subjects on the way.', 180, cta=True),
+    text('t1', 'A tutor that lives on your family&#8217;s shelf.', 'Cleophis is a library of subject tutors that runs on your own computer. Algebra I is on the shelf today, with more subjects on the way.', 212, cta=True),
     text('t2', 'It explains.<br>It waits.<br>It asks.', 'Cleophis works through each problem step by step, as many times as it takes, until your student reaches the answer on their own.', 170),
     text('t3', 'A whole tutor, small enough to keep.', 'The AI is downloaded, not streamed. It runs on the computer in front of your student, even with the Wi-Fi off.', 160, size=68),
     text('t4', 'Nothing leaves the house.', 'Questions, homework and conversations stay on your own device. No tracking, no usage reports.', 180, cta=True,
@@ -302,34 +302,34 @@ CSS = '''
    COLOUR  amber parchment ground, stain-black ink, lapis signal, oxblood and gold only on the books
    TYPE    Cormorant Garamond display, Source Sans 3 text, Source Serif 4 on covers and the name
    LAYOUT  text left, picture right, one horizontal thread through every beat */
-:root{--g:%(g)s;--ink:%(ink)s;--sep:%(sep)s;--lap:%(lap)s;--cream:%(cream)s}
+:root{--g:var(--c-ground);--ink:var(--c-ink);--sep:var(--c-sepia);--lap:var(--c-lapis);--cream:var(--c-cream)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:auto}
 body{margin:0;background:var(--g);color:var(--ink);font:17px/1.55 %(sans)s;overflow-x:clip}
-a{color:var(--lap)}
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;height:72px;padding:0 max(4vw,20px);display:flex;align-items:center;justify-content:space-between;background:var(--g)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 24px %(serif)s}
-.links{display:flex;align-items:center;gap:28px}
-.links a{color:var(--ink);text-decoration:none;font-size:16px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:4px;background:var(--lap);color:var(--cream)!important;font-weight:600;text-decoration:none}
-.btn:focus-visible,.links a:focus-visible{outline:2px solid var(--lap);outline-offset:3px}
+a{color:var(--lap);text-underline-offset:3px;text-decoration-color:rgba(18,60,105,.45)}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lap);outline-offset:3px;border-radius:var(--r-control)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 22px %(serif)s;min-height:44px}
+.btn{color:var(--cream)}
 .story{position:relative;height:780vh}
 .pin{position:sticky;top:0;height:100vh;overflow:hidden}
-#stage{position:absolute;left:50%%;top:50%%;width:1440px;height:900px;transform-origin:0 0}
+/* the same fit as fit() in the script, so the first scene is already in place before the script arrives */
+#stage{--s:min(tan(atan2(100vw,1440px)),tan(atan2(100vh,900px)));position:absolute;left:50%%;top:50%%;width:1440px;height:900px;transform-origin:0 0;transform:translate(calc(-720px * var(--s)),calc(-450px * var(--s))) scale(var(--s))}
 #stage svg#art{position:absolute;left:0;top:0;overflow:visible}
 .txt{position:absolute;left:96px;width:640px;opacity:0;will-change:opacity,transform}
+.txt{pointer-events:none}
+#t1{opacity:1;pointer-events:auto}
+#ring,#tline{opacity:0}
 .txt h2{margin:0;font:500 80px/1.0 %(corm)s;letter-spacing:-0.005em;color:var(--ink);text-wrap:balance}
 .txt p{margin:28px 0 0;max-width:520px;font-size:20px;line-height:1.55}
 .cta{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-top:34px;font-size:17px}
-.btn{white-space:nowrap}
-html{scroll-padding-top:88px}
 .slot{will-change:transform,opacity,filter}
 .drop{will-change:transform}
 #book{perspective:2200px;opacity:0}
 #lid{transform-origin:0 50%%;transform-style:preserve-3d}
 .face{position:absolute;inset:0;backface-visibility:hidden}
 .face.back{transform:rotateY(180deg)}
- #ringwrap{position:absolute;left:760px;top:140px;width:600px;height:440px;perspective:1500px;perspective-origin:50%% 0%%}
+#ringwrap{position:absolute;left:760px;top:186px;width:600px;height:440px;perspective:1500px;perspective-origin:50%% 0%%}
 #ring{position:absolute;left:300px;top:150px;width:0;height:0;transform-style:preserve-3d;will-change:transform}
 .rb{position:absolute;left:-73px;top:0;width:146px;height:204px;transform-style:preserve-3d}
 .rb .drop{position:absolute;inset:0;transform-style:preserve-3d}
@@ -343,10 +343,10 @@ html{scroll-padding-top:88px}
 .bt{box-shadow:inset 0 0 0 999px rgba(0,0,0,0.3)}
 #p3{transform-style:preserve-3d;transform-origin:157px 220px}
 #floor{position:absolute;left:-322px;top:-322px;width:644px;height:644px;border:1.5px solid %(sep)s;border-radius:50%%;transform:translateY(204px) rotateX(90deg)}
-#ringlabel{position:absolute;left:760px;width:600px;top:672px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
-#rl-t{font:500 30px/1.1 %(corm)s;color:%(ink)s}
-#rl-s{font-size:15px;color:%(ink)s}
-.why{margin:26px 0 0;max-width:520px;font:italic 500 22px/1.4 %(corm)s;opacity:0}
+#ringlabel{position:absolute;left:760px;width:600px;top:722px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+#rl-t{font:500 34px/1.1 %(corm)s;color:%(ink)s}
+#rl-s{font-size:16px;color:%(ink)s}
+.why{margin:26px 0 0;max-width:520px;font:italic 500 20px/1.4 %(corm)s;opacity:0}
 #proxy{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;will-change:transform}
 #page-r{opacity:0}
 .field,#focus,#thread,.sprout{will-change:transform,opacity}
@@ -355,21 +355,21 @@ html{scroll-padding-top:88px}
 .band{padding:clamp(56px,8vw,120px) max(6vw,20px)}
 .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);max-width:1240px;margin:0 auto;align-items:start}
 .price h2{margin:0;font:500 clamp(40px,5vw,64px)/1.02 %(corm)s;text-wrap:balance}
-.found{margin:30px 0 6px;padding:26px 28px 22px;border:1.5px solid var(--lap);border-radius:6px;background:#EFDDB6}
-.found-k{font:600 22px/1.2 %(serif)s;color:var(--lap)}
+.found{margin:32px 0 0;padding:24px 28px;border-radius:var(--r-card);background:var(--c-card);box-shadow:var(--shadow-card)}
+.found-k{font:600 20px/1.2 %(serif)s;color:var(--lap)}
 .found p{margin:6px 0 0;font-size:17px}
 .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px}
-.big b{font:600 88px/1 %(serif)s;color:var(--lap)}
-.big span{font-size:18px}
-.price .cta span{font-size:15px;max-width:300px}
+.big b{font:600 80px/1 %(serif)s;color:var(--lap)}
+.big span{font-size:17px}
+.price .cta{margin-top:24px}
+.price .cta span{font-size:16px;line-height:1.45;max-width:360px}
 .price ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--sep)}
 .price li{padding:14px 0;border-bottom:1px solid var(--sep);font-size:18px}
 .note{margin-top:22px;font-size:16px;max-width:460px}
 footer{padding:40px max(6vw,20px) 56px;border-top:1px solid var(--sep);display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;align-items:flex-start}
 footer nav{display:flex;flex-wrap:wrap;gap:12px 28px}
-footer nav a{color:var(--ink);font-size:15px}
+footer nav a{color:var(--ink);font-size:16px}
 .small{font-size:14px;margin-top:8px}
-@media(max-width:760px){.links a:not(.btn){display:none}.price{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.drop{animation:none!important}}
 ''' % dict(g=GROUND, ink=INK, sep=SEPIA, lap=LAPIS, cream=CREAM, sans=SANS, serif=SERIF, corm=CORM, gold=GOLD)
 
@@ -391,6 +391,7 @@ function fit() {
 
 // --- intro: Shopify Editions rhythm. Appear lifted at 400 + 75n ms, drop at 400 + 150n ms (400 ms, ease-in), settle 800 ms.
 function intro() {
+  ringEl.style.opacity = 1;
   $$('.rb .drop').forEach((el, n) => {
     if (RM) return;
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 400 + 75 * n });
@@ -424,6 +425,8 @@ function frame() {
     const [a, b, c, d] = win[i];
     const o = Math.min(seg(p, a, b), 1 - seg(p, c, d));
     el.style.opacity = o;
+    const on = o > .5;
+    if (el.on !== on) { el.on = on; el.style.pointerEvents = on ? 'auto' : 'none'; el.querySelectorAll('a').forEach(k => { k.tabIndex = on ? 0 : -1; }); }
     el.style.transform = RM ? '' : `translateY(${(1 - eOut(seg(p, a, b))) * 14}px)`;
   });
   // beat 1: the ring drifts at rest, then turns with scroll until Algebra I faces you
@@ -612,8 +615,9 @@ def hand_price():
 
 def bg_neuron(seed, s, color, op):
     return ('<svg aria-hidden="true" width="300" height="320" viewBox="0 0 300 320">%s</svg>' % neuron(150, 190, s, seed, color, op, spines=False))
-BACK = [(4, 2, .95), (78, 6, .8), (12, 30, .85), (86, 34, 1.0), (40, 18, .7), (64, 48, .9), (2, 60, .8), (90, 66, .75), (30, 74, .6)]
-FRONT = [(-4, 22, 1.25), (93, 44, 1.3), (-2, 70, 1.1)]
+# kept to the margins and the open space right of the price, clear of anything people read
+BACK = [(38, 3, .8), (84, 8, .8), (-11, 26, .85), (88, 30, .95), (44, 22, .6), (91, 54, .85), (-10, 58, .8), (90, 78, .75), (-8, 84, .7)]
+FRONT = [(-14, 8, 1.1), (92, 42, 1.2), (-13, 72, 1.1)]
 back_html = ''.join('<div class="bn" style="left:%d%%;top:%d%%;transform:scale(%.2f)">%s</div>' % (x, y, sc, bg_neuron(300 + i, 0.9, SEPIA, 0.5)) for i, (x, y, sc) in enumerate(BACK))
 front_html = ''.join('<div class="bn" style="left:%d%%;top:%d%%;transform:scale(%.2f)">%s</div>' % (x, y, sc, bg_neuron(400 + i, 1.0, SEPIA, 0.55)) for i, (x, y, sc) in enumerate(FRONT))
 def _tail_grain():
@@ -649,7 +653,7 @@ CSS2 = """
 .tail{position:relative;overflow:hidden;background:%(g)s}
 .dissolve{position:relative;height:160px;background:linear-gradient(%(desk)s, %(g)s);overflow:hidden}
 .layer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;will-change:transform}
-.layer.back{z-index:0;opacity:.7}.layer.front{z-index:4;opacity:.45}
+.layer.back{z-index:0;opacity:.6}.layer.front{z-index:0;opacity:.4}
 .bn{position:absolute;width:300px;height:320px;transform-origin:0 0}
 #vine{position:absolute;left:0;top:0;z-index:1;overflow:visible;pointer-events:none}
 #v-axon{fill:none;stroke:%(ink)s;stroke-width:1.6;stroke-linecap:round}
@@ -658,28 +662,33 @@ CSS2 = """
 #v-arbor path{fill:none;stroke:%(ink)s;stroke-width:1;stroke-linecap:round}
 #vine circle.bt{fill:%(ink)s}
 #v-sig{fill:%(lap)s}
-.tail .band{position:relative;z-index:2;padding-top:24px;padding-bottom:20px;padding-left:0;padding-right:max(6vw,20px)}
+.tail .band{position:relative;z-index:2;padding-top:24px;padding-bottom:20px;padding-left:0;padding-right:var(--pl,96px)}
 .tail .price{display:grid;grid-template-columns:var(--ca,440px) 60px minmax(0,1fr);max-width:none;margin:0;padding-left:var(--pl,96px);gap:0;align-items:start}
 .tail .pr{grid-column:3;margin-top:var(--prm,160px)}
+@media(max-width:1200px){.tail .pr li{font-size:17px!important}}
 .tail .pr li:nth-child(odd){width:calc(50%% - 54px);text-align:right}
 .tail .pr li:nth-child(even){margin-left:calc(50%% + 54px);text-align:left}
 .tail .big{align-items:baseline;gap:4px 16px;margin:10px 0 6px}
-.tail .big b{font:600 92px/1 %(serif)s;color:%(lap)s}
-.tail .big span:last-child{flex-basis:100%%;font-size:18px}
-.tail .big .was{position:relative;flex-basis:auto;font:400 42px/1 %(serif)s;color:%(ink)s}
-.was::after{content:"";position:absolute;left:-4px;right:-4px;top:54%%;height:2px;background:%(ink)s;transform:scaleX(var(--st,1));transform-origin:left center}
+.tail .big b{font:600 80px/1 %(serif)s;color:%(lap)s}
+.tail .big span:last-child{flex-basis:100%%;font-size:17px;font-weight:600;color:var(--c-ink2)}
+.tail .big .was{position:relative;flex-basis:auto;font:400 34px/1 %(serif)s;color:var(--c-ink2)}
+.was::after{content:"";position:absolute;left:-4px;right:-4px;top:52%%;height:2.5px;background:var(--c-oxblood);transform:rotate(-8deg) scaleX(var(--st,1));transform-origin:left center}
 .tail .pr{border-top:0}
-.tail .pr li{position:relative;padding:10px 26px;border-bottom:0;font-size:19px;margin-bottom:26px}
-.found{position:relative;border:0;background:#EFDDB6}
+.tail .pr li{position:relative;padding:10px 16px;border-bottom:0;font-size:20px;margin-bottom:24px}
+.found{position:relative}
+.lower{display:grid;grid-template-columns:var(--ca,440px) minmax(0,1fr);gap:0 120px;align-items:start;margin-top:112px;padding-left:var(--pl,96px)}
+.lower>*{margin-top:0!important;max-width:none!important}
 .found .frame{position:absolute;inset:0;width:100%%;height:100%%;overflow:visible;pointer-events:none}
 .found .frame rect{fill:none;stroke:%(lap)s;stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:0}
 .hp{display:block;flex:none}
 .foot{position:relative;z-index:2;padding:150px max(6vw,20px) 64px;display:flex;flex-direction:column;align-items:center;gap:40px;border:0}
-.fl{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 34px}
-.fl a{color:%(ink)s;font-size:16px}
+.fl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 32px}
+.fl a{display:inline-flex;align-items:center;min-height:44px;color:%(ink)s;font-size:16px;text-decoration-color:rgba(28,24,20,.35)}
+.fl a:hover{color:%(lap)s;text-decoration-color:currentColor}
 .fb{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .g{transition:none}
 .grow .g{opacity:0;transform:translateY(8px)}
+.grow .g:focus-within,.grow .g:focus{opacity:1!important;transform:none!important}
 @media(max-width:760px){.tail .price{grid-template-columns:minmax(0,1fr);padding-left:52px;padding-right:20px}.tail .pr{grid-column:1;margin-top:var(--prm,36px)}.tail .pr li,.tail .pr li:nth-child(odd),.tail .pr li:nth-child(even){width:auto;margin-left:0;text-align:left;padding:8px 0 8px 22px;margin-bottom:12px}.layer.front{display:none}}
 """ % dict(g=GROUND, ink=INK, lap=LAPIS, desk=DESK, serif=SERIF)
 

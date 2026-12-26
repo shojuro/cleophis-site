@@ -68,7 +68,7 @@ function tree(g, pts, w0, w1, depth, R, color, spines = true, maxF = .83) {
 function setTree(t, g) {
   for (const s of t.segs) {
     const f = seg(g, s.s, s.e);
-    if (s.spine) s.p.style.opacity = f; else s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1);
+    if (s.spine) s.p.style.opacity = f; else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }   // hidden, or its round cap shows as a dot
   }
   for (const k of t.kids) setTree(k.t, seg(g, k.at, 1));
 }
@@ -90,7 +90,7 @@ function layout() {
   const narrow = innerWidth < 760;
   const st = stage.getBoundingClientRect();
   AX = narrow ? 26 : Math.round(st.left + 1166 * (st.width / 1440));
-  const pl = Math.max(24, Math.round(innerWidth * 0.06));
+  const pl = narrow ? 24 : Math.max(24, Math.round(st.left + 96 * (st.width / 1440)));   // same left edge as the story text
   tail.style.setProperty('--pl', pl + 'px');
   tail.style.setProperty('--ca', Math.round(Math.min(460, Math.max(340, innerWidth * .32))) + 'px');
   tail.style.setProperty('--prm', '0px');
@@ -153,7 +153,7 @@ function build() {
   // 5. the roots: the axon spreads into the footer links
   const gF = G();
   links.forEach((l, k) => {
-    const ex = l.x + l.w / 2, ey = l.y - 8;
+    const ex = l.x + l.w / 2, ey = l.y + 2;
     const pts = wline(SX, TRUNK_END, ex, ey, 10, R, 22);
     trees.push({ t: tree(gF, pts, 2.0, .9, 1, R, INK), a: TRUNK_END - 20 + k * 6, b: TRUNK_END + 150 + k * 6 });
     reveals.push({ el: bouton(gF, ex, ey, 2.6, INK), y: TRUNK_END + 150 + k * 6 });

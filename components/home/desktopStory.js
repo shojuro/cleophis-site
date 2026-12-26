@@ -23,6 +23,7 @@ function fit() {
 
 // --- intro: Shopify Editions rhythm. Appear lifted at 400 + 75n ms, drop at 400 + 150n ms (400 ms, ease-in), settle 800 ms.
 function intro() {
+  ringEl.style.opacity = 1;
   $$('.rb .drop').forEach((el, n) => {
     if (RM) return;
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 400 + 75 * n });
@@ -56,6 +57,8 @@ function frame() {
     const [a, b, c, d] = win[i];
     const o = Math.min(seg(p, a, b), 1 - seg(p, c, d));
     el.style.opacity = o;
+    const on = o > .5;
+    if (el.on !== on) { el.on = on; el.style.pointerEvents = on ? 'auto' : 'none'; el.querySelectorAll('a').forEach(k => { k.tabIndex = on ? 0 : -1; }); }
     el.style.transform = RM ? '' : `translateY(${(1 - eOut(seg(p, a, b))) * 14}px)`;
   });
   // beat 1: the ring drifts at rest, then turns with scroll until Algebra I faces you
@@ -284,7 +287,7 @@ function tree(g, pts, w0, w1, depth, R, color, spines = true, maxF = .83) {
 function setTree(t, g) {
   for (const s of t.segs) {
     const f = seg(g, s.s, s.e);
-    if (s.spine) s.p.style.opacity = f; else s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1);
+    if (s.spine) s.p.style.opacity = f; else { s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1); s.p.style.visibility = f > 0 ? 'visible' : 'hidden'; }   // hidden, or its round cap shows as a dot
   }
   for (const k of t.kids) setTree(k.t, seg(g, k.at, 1));
 }
@@ -306,7 +309,7 @@ function layout() {
   const narrow = innerWidth < 760;
   const st = stage.getBoundingClientRect();
   AX = narrow ? 26 : Math.round(st.left + 1166 * (st.width / 1440));
-  const pl = Math.max(24, Math.round(innerWidth * 0.06));
+  const pl = narrow ? 24 : Math.max(24, Math.round(st.left + 96 * (st.width / 1440)));   // same left edge as the story text
   tail.style.setProperty('--pl', pl + 'px');
   tail.style.setProperty('--ca', Math.round(Math.min(460, Math.max(340, innerWidth * .32))) + 'px');
   tail.style.setProperty('--prm', '0px');
@@ -369,7 +372,7 @@ function build() {
   // 5. the roots: the axon spreads into the footer links
   const gF = G();
   links.forEach((l, k) => {
-    const ex = l.x + l.w / 2, ey = l.y - 8;
+    const ex = l.x + l.w / 2, ey = l.y + 2;
     const pts = wline(SX, TRUNK_END, ex, ey, 10, R, 22);
     trees.push({ t: tree(gF, pts, 2.0, .9, 1, R, INK), a: TRUNK_END - 20 + k * 6, b: TRUNK_END + 150 + k * 6 });
     reveals.push({ el: bouton(gF, ex, ey, 2.6, INK), y: TRUNK_END + 150 + k * 6 });
