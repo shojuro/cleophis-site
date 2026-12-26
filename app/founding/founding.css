@@ -17,11 +17,12 @@
 .fp-art img{display:block;width:100%;height:auto}
 .fp-foot{order:4;padding:var(--s-2) var(--gutter) 0;background:var(--c-desk);font-size:var(--t-14);color:var(--c-ink2)}
 
-/* one entrance on load: the column rises, then the old price is struck out */
+/* one entrance on load: the column rises, then the old price is struck out. The text is visible from
+   the first frame: starting it transparent made slow phones count a late font as the first content. */
 @media (prefers-reduced-motion:no-preference){
   .fp-copy{animation:fp-rise var(--d-enter) var(--ease) both}
   .fp .price s::after{transform-origin:left;animation:fp-strike var(--d-enter) var(--ease) .35s both}
-  @keyframes fp-rise{from{opacity:0;transform:translateY(12px)}}
+  @keyframes fp-rise{from{transform:translateY(12px)}}
   @keyframes fp-strike{from{transform:rotate(-8deg) scaleX(0)}}
 }
 @media (min-width:560px){.fp-row{flex-direction:row}.fp-row input{flex:1}}
