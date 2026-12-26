@@ -313,8 +313,10 @@ a:hover{text-decoration-color:currentColor}
 a:focus-visible,summary:focus-visible{outline:3px solid var(--lap);outline-offset:3px;border-radius:var(--r-control)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 22px %(serif)s;min-height:44px}
 .btn{color:var(--cream)}
-.story{position:relative;height:780vh}
+.story{position:relative;height:585vh}
 .pin{position:sticky;top:0;height:100vh;overflow:hidden}
+/* reduced motion: the four scenes stand still, one under the other (stills() in the script) */
+.story.still{height:auto}.still .pin{position:relative}.still *{will-change:auto!important}
 /* the same fit as fit() in the script, so the first scene is already in place before the script arrives */
 #stage{--s:min(tan(atan2(100vw,1440px)),tan(atan2(100vh,900px)));position:absolute;left:50%%;top:50%%;width:1440px;height:900px;transform-origin:0 0;transform:translate(calc(-720px * var(--s)),calc(-450px * var(--s))) scale(var(--s))}
 #stage svg#art{position:absolute;left:0;top:0;overflow:visible}
@@ -388,7 +390,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 function fit() {
   const s = Math.min(innerWidth / 1440, innerHeight / 900);
-  stage.style.transform = `translate(${-720 * s}px, ${-450 * s}px) scale(${s})`;
+  story.querySelectorAll('.stage').forEach(el => { el.style.transform = `translate(${-720 * s}px, ${-450 * s}px) scale(${s})`; });
 }
 
 // --- intro: Shopify Editions rhythm. Appear lifted at 400 + 75n ms, drop at 400 + 150n ms (400 ms, ease-in), settle 800 ms.
@@ -411,7 +413,14 @@ function intro() {
 
 const sprouts = $$('.sprout'), sigs = $$('#signals circle'), hr = $$('.hrect');
 const T = ['#t1', '#t2', '#t3', '#t4'].map(s => $(s));
-const win = [[-1, 0, .13, .17], [.19, .23, .50, .53], [.62, .66, .74, .77], [.82, .86, 2, 3]];
+// Pacing. PACE maps how far you have scrolled (in hundredths of a screen) to a point in the story (0 to 1), so a
+// beat can be given more or less scrolling without touching its drawing. WIN is when each text comes and goes.
+const PACE = [[0, 0], [62, .135], [84, .20], [232, .51], [258, .615], [336, .765], [362, .845], [400, .93], [440, 1]];
+const win = [[-1, 0, 54, 64], [66, 78, 226, 236], [250, 262, 330, 340], [346, 358, 1e4, 2e4]];
+function pace(s) {
+  const i = PACE.findIndex(k => k[0] > s);
+  return i < 0 ? 1 : lerp(PACE[i - 1][1], PACE[i][1], seg(s, PACE[i - 1][0], PACE[i][0]));
+}
 const fields = { far: $('#f-far'), mid: $('#f-mid'), near: $('#f-near') };
 const rbs = $$('.rb'), ringEl = $('#ring'), ralg = $('#r-alg'), proxy = $('#proxy');
 const RN = rbs.length, ANG = rbs.map(b => +b.dataset.a);
@@ -427,23 +436,23 @@ function ringAt(t) {
 const wrap360 = a => ((a % 360) + 540) % 360 - 180;
 const FOC = [1231, 330];
 
-function frame() {
-  const r = story.getBoundingClientRect();
-  const p = clamp(-r.top / (r.height - innerHeight));
+function frame() { if (!RM) draw(Math.max(0, -story.getBoundingClientRect().top / innerHeight * 100)); }
+function draw(sv0) {
+  const p = pace(sv0);
   // text crossfades
   T.forEach((el, i) => {
     const [a, b, c, d] = win[i];
-    const o = Math.min(seg(p, a, b), 1 - seg(p, c, d));
+    const o = Math.min(seg(sv0, a, b), 1 - seg(sv0, c, d));
     el.style.opacity = o;
     const on = o > .5;
     if (el.on !== on) { el.on = on; el.style.pointerEvents = on ? 'auto' : 'none'; el.querySelectorAll('a').forEach(k => { k.tabIndex = on ? 0 : -1; }); }
-    el.style.transform = RM ? '' : `translateY(${(1 - eOut(seg(p, a, b))) * 14}px)`;
+    el.style.transform = `translateY(${(1 - eOut(seg(sv0, a, b))) * 14}px)`;
   });
   // beat 1: scrolling turns the ring until Algebra I faces you
   const target = drift + wrap360(-ANG[0] - drift);
   const rot = lerp(drift, target, eIO(seg(p, .01, .07)));
   const back = eIO(seg(p, .075, .19));
-  ringEl.style.transform = RM ? `rotateX(-9deg) rotateY(${rot}deg)` : `translateY(${-60 * back}px) translateZ(${-900 * back}px) rotateX(-9deg) rotateY(${rot}deg)`;
+  ringEl.style.transform = `translateY(${-60 * back}px) translateZ(${-900 * back}px) rotateX(-9deg) rotateY(${rot}deg)`;
   let best = 0, bd = 999;
   ANG.forEach((a, i) => { const d = Math.abs(wrap360(a + rot)); if (d < bd) { bd = d; best = i; } });
   if (best !== front) { front = best; $('#rl-t').textContent = rbs[best].dataset.t; $('#rl-s').textContent = rbs[best].dataset.s; }
@@ -461,7 +470,7 @@ function frame() {
   const px = lerp(startRect.x, 1074, lift), py = lerp(startRect.y, 130, lift) - Math.sin(lift * Math.PI) * 30;
   proxy.style.opacity = lifting && p < .165 ? 1 : 0;
   proxy.style.transform = `translate(${px}px, ${py}px) scale(${ps})`;
-  $('#p3').style.transform = RM ? '' : `perspective(1600px) rotateY(${-18 * Math.sin(lift * Math.PI)}deg) translateZ(-46px)`;
+  $('#p3').style.transform = `perspective(1600px) rotateY(${-18 * Math.sin(lift * Math.PI)}deg) translateZ(-46px)`;
   rbs.forEach(b => {
     if (b === ralg) return;
     const k = seg(p, .07, .14), out = seg(p, .14, .2);
@@ -471,13 +480,13 @@ function frame() {
   $('#ringshadow').style.opacity = 1 - seg(p, .1, .17);
   // the circle opens into the thread, outward from where Algebra I stood
   const grow = eIO(seg(p, .12, .22));
-  $('#tline').style.transform = RM ? '' : `scaleX(${grow})`;
+  $('#tline').style.transform = `scaleX(${grow})`;
   $('#tline').style.opacity = seg(p, .11, .13);
   // the book opens, and the two hands write in it as you scroll
   const book = $('#book');
-  book.style.opacity = p < .165 ? 0 : 1 - seg(p, .58, .62);
+  book.style.opacity = p < .165 ? 0 : 1 - seg(p, .54, .58);   // gone before the next words arrive
   const open = eIO(seg(p, .17, .26));
-  $('#lid').style.transform = RM ? (open > .5 ? 'rotateY(-180deg)' : '') : `rotateY(${-180 * open}deg)`;
+  $('#lid').style.transform = `rotateY(${-180 * open}deg)`;
   $('#page-r').style.opacity = seg(p, .165, .2);
   hr.forEach((rc, i) => {
     const t = seg(p, .26 + i * .025, .285 + i * .025);
@@ -486,7 +495,7 @@ function frame() {
   const push = eIO(seg(p, .51, .58));
   const k = lerp(1, 2.0 / 1.15, push);
   book.style.transformOrigin = `${FOC[0] - 760}px ${FOC[1] - 130}px`;
-  book.style.transform = RM ? '' : `scale(${k})`;
+  book.style.transform = `scale(${k})`;
   const fo = seg(p, .57, .61);
   const focus = $('#focus');
   focus.style.opacity = fo;
@@ -495,10 +504,10 @@ function frame() {
     const x = +g.dataset.x / 1440;
     const t = eOut(seg(p, .24 + x * .24, .28 + x * .24));
     g.style.opacity = t * (1 - seg(p, .77, .86));
-    g.style.transform = RM ? '' : `scale(${lerp(.15, 1, t)})`;
+    g.style.transform = `scale(${lerp(.15, 1, t)})`;
   });
   // beat 3: the field, in depth
-  const em = seg(p, .59, .70), leave = seg(p, .77, .88), u = seg(p, .56, .78);
+  const em = seg(p, .59, .70), leave = seg(p, .765, .84), u = seg(p, .56, .78);
   const lay = { far: [.55, 30], mid: [.9, 70], near: [1, 130] };
   for (const key in fields) {
     const [op, depth] = lay[key];
@@ -506,7 +515,7 @@ function frame() {
     const fade = key === 'near' ? 1 - leave : key === 'mid' ? 1 - .9 * leave : 1 - .78 * leave;
     g.style.opacity = eOut(em) * fade * (key === 'near' ? 1 : 1);
     g.style.transformOrigin = `${FOC[0]}px ${FOC[1]}px`;
-    g.style.transform = RM ? '' : `translateY(${-depth * u - depth * 1.4 * leave}px) scale(${lerp(.82, 1, eOut(em))})`;
+    g.style.transform = `translateY(${-depth * u - depth * 1.4 * leave}px) scale(${lerp(.82, 1, eOut(em))})`;
   }
   // signals travel the thread while the field is alive
   const sv = seg(p, .60, .64) * (1 - seg(p, .76, .80));
@@ -514,12 +523,12 @@ function frame() {
   sigs.forEach((c, i) => { c.setAttribute('cx', (((u * 2.2 + i / 3) % 1) * 1500 - 30).toFixed(1)); });
   // beat 4: the thread drops to become the desk edge, the laptop rises, the axon reaches it
   const d = eIO(seg(p, .78, .89));
-  $('#thread').style.transform = RM ? (d > .5 ? 'translateY(172px)' : '') : `translateY(${172 * d}px)`;
+  $('#thread').style.transform = `translateY(${172 * d}px)`;
   $('#desk').style.opacity = d;
   const lp = eOut(seg(p, .80, .91));
   const lap = $('#laptop');
   lap.style.opacity = lp;
-  lap.style.transform = RM ? '' : `translateY(${(1 - lp) * 120}px)`;
+  lap.style.transform = `translateY(${(1 - lp) * 120}px)`;
   const ax = $('#axon');
   const reach = seg(p, .60, .67) * .55 + seg(p, .86, .91) * .45;
   ax.style.opacity = fo;
@@ -530,7 +539,7 @@ function frame() {
   $('#app').style.opacity = seg(p, .925, .95);
   $('#still').style.opacity = d;
   drawBook(0);
-  $('#why').style.opacity = seg(p, .975, 1);
+  $('#why').style.opacity = seg(p, .93, .96);
   $('#bend').style.strokeDashoffset = (1 - seg(p, .955, .99)).toFixed(3);
 }
 
@@ -585,6 +594,26 @@ function drawBook(o) {
   tw.setAttribute('d', `M${P(bx, by)} L${P(bx + 2, by - 13)} L${P(bx + 22, by - 13)} L${P(bx + 24, by)} M${P(bx + 1, by - 13)} l0 -3 l4 0 l0 2 l4 0 l0 -2 l4 0 l0 2 l4 0 l0 -2 l4 0 l0 3 M${P(bx + 10, by)} l0 -5 q2 -3 4 0 l0 5 M${P(bx + 30, by)} L${P(bx + 30, by - 7)} L${P(bx + 44, by - 7)} L${P(bx + 44, by)}`);
   tw.style.opacity = show;
 }
+// Reduced motion: no pinned scene that changes as you scroll. Each scene is drawn once and copied above the last,
+// so the page reads as four still pictures with their words. SCENES are points along the scroll.
+const SCENES = [0, 224, 320, 480];
+function stills() {
+  const pin = $('.pin');
+  SCENES.forEach((at, i) => {
+    draw(at);
+    const end = i === SCENES.length - 1, box = end ? pin : pin.cloneNode(true);
+    if (end) { T.forEach((el, j) => { el.style.display = j === i ? '' : 'none'; }); return; }
+    box.classList.add('pane');
+    box.querySelectorAll('.txt').forEach((el, j) => { if (j !== i) el.remove(); });
+    box.querySelectorAll('[style*="opacity"]').forEach(el => { if (el.style.opacity === '0') el.remove(); });
+    // the copy's drawings must point at its own clip paths and masks; its styles match on data-id
+    const own = new Set([...box.querySelectorAll('[id]')].map(el => el.id));
+    box.innerHTML = box.innerHTML.replace(/ id="([^"]+)"/g, ` data-id="$1" id="$1-still${i}"`)
+      .replace(/(url\((?:&quot;|')?#|href="#)([\w-]+)/g, (m, a, id) => own.has(id) ? `${a}${id}-still${i}` : m);
+    story.insertBefore(box, pin);
+  });
+}
+function clearStills() { story.classList.remove('still'); story.querySelectorAll('.pane').forEach(el => el.remove()); T.forEach(el => { el.style.display = ''; }); }
 let ticking = false;
 const live = () => typeof alive === 'undefined' || alive;
 const spinning = () => !RM && live() && clock < SPIN && scrollY < innerHeight * .06;
@@ -599,7 +628,8 @@ addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimat
 addEventListener('resize', () => { fit(); frame(); });
 // pointing at the ring holds it still
 addEventListener('pointermove', e => { const r = ringEl.parentElement.getBoundingClientRect(); over = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }, { passive: true });
-fit(); frame(); intro(); spin();
+clearStills();
+if (RM) { ringEl.style.opacity = 1; story.classList.add('still'); stills(); fit(); } else { fit(); frame(); intro(); spin(); }
 }
 '''
 
@@ -727,7 +757,7 @@ HTML = '''<!DOCTYPE html>
 </header>
 <main id="top">
 <section class="story" aria-label="What Cleophis is">
-<div class="pin"><div id="stage">%(stage)s</div></div>
+<div class="pin"><div id="stage" class="stage">%(stage)s</div></div>
 </section>
 %(tail)s
 <script>%(js)s</script>
