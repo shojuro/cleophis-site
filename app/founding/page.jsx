@@ -1,4 +1,4 @@
-import localFont from 'next/font/local';
+import { preload } from 'react-dom';
 import './founding.css';
 import FoundingForm from '../../components/FoundingForm';
 import SiteFooter from '../../components/SiteFooter';
@@ -30,6 +30,8 @@ export const metadata = {
 };
 
 export default function Page() {
+  // the $5 is the largest thing on a phone's first screen, so its font loads with the first two
+  preload('/fonts/source-serif-4-latin-600-normal.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   return (
     <div className="site fp">
       <SiteHeader />
