@@ -108,7 +108,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--lap);outline-offse
 .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:600 22px %(serif)s;min-height:44px}
 .brand svg{width:28px;height:28px}
 .btn{color:var(--cream)}
-.story-root{position:relative;padding-top:var(--header);overflow:hidden}
+.story-root{position:relative;padding-top:var(--header);overflow:hidden;overflow:clip}
 #line{position:absolute;left:0;top:0;z-index:1;overflow:visible;pointer-events:none}
 .blk{position:relative;z-index:2;padding:0 20px 0 var(--pl)}
 h1,.blk h2{margin:0;font-family:%(corm)s;font-weight:500;letter-spacing:-.005em;text-wrap:balance}

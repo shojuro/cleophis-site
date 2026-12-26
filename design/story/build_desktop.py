@@ -314,7 +314,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--lap);outline-offse
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 22px %(serif)s;min-height:44px}
 .btn{color:var(--cream)}
 .story{position:relative;height:585vh}
-.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+/* clip, not hidden: a hidden box can still be scrolled inside by a link or the Tab key, which shifts everything in it */
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;overflow:clip}
 /* reduced motion: the four scenes stand still, one under the other (stills() in the script) */
 .story.still{height:auto}.still .pin{position:relative}.still *{will-change:auto!important}
 /* the same fit as fit() in the script, so the first scene is already in place before the script arrives */
@@ -697,7 +698,7 @@ TAIL = ('<div id="tail" class="tail">'
   '</div></main>')
 
 CSS2 = """
-.tail{position:relative;overflow:hidden;background:%(g)s}
+.tail{position:relative;overflow:hidden;overflow:clip;background:%(g)s}
 .dissolve{position:relative;height:160px;background:linear-gradient(%(desk)s, %(g)s);overflow:hidden}
 .layer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;will-change:transform}
 .layer.back{z-index:0;opacity:.6}.layer.front{z-index:0;opacity:.4}
