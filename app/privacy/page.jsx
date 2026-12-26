@@ -1,7 +1,8 @@
-import '../fonts.css';
 import '../board.css';
 import './privacy.css';
-import BrandMark from '../../components/BrandMark';
+import SiteFooter from '../../components/SiteFooter';
+import SiteHeader from '../../components/SiteHeader';
+import Plate from '../../components/Plate';
 import StaysDemo from '../../components/board/StaysDemo';
 
 export const metadata = {
@@ -80,15 +81,6 @@ const CONTENTS = [
   ['contact', 'Changes and contact'],
 ];
 
-const LINKS = [
-  ['Download', '/download'],
-  ['How it works', '/how-it-works'],
-  ['Feedback', '/feedback'],
-  ['For co-ops', '/co-ops'],
-  ['For investors', '/investors'],
-  ['Contact: hello@cleophis.com', 'mailto:hello@cleophis.com'],
-];
-
 function List({ items, mark = 'dot' }) {
   return (
     <ul className={'pv-list pv-' + mark}>
@@ -101,42 +93,27 @@ function List({ items, mark = 'dot' }) {
 
 export default function PrivacyPage() {
   return (
-    <div className="pv">
-      <header className="pv-top">
-        <a className="pv-brand" href="/">
-          <BrandMark />
-          <span>Cleophis</span>
-        </a>
-        <nav aria-label="Main" className="pv-nav">
-          <a href="/how-it-works">How it works</a>
-          <a href="/privacy" aria-current="page">
-            Privacy
-          </a>
-          <a href="/#get">Pricing</a>
-          <a className="pv-btn" href="/download">
-            Download
-          </a>
-        </nav>
-      </header>
+    <div className="site pv">
+      <SiteHeader current="/privacy" />
 
-      <main className="pv-main">
-        <img className="pv-plate" src="/home/plate.svg" alt="" width="420" height="460" />
-        <div className="pv-head">
+      <main id="content" tabIndex={-1}>
+        <Plate />
+        <div className="hero">
           <h1>What we collect, and what never leaves your device.</h1>
-          <p className="pv-meta">
+          <p className="note">
             Privacy and board rules · Effective {EFFECTIVE} · Cleophis Inc.
           </p>
+
+          <nav className="pv-toc" aria-label="On this page">
+            {CONTENTS.map(([id, t]) => (
+              <a key={id} className="pv-chip" href={'#' + id}>
+                {t}
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <nav className="pv-toc" aria-label="On this page">
-          {CONTENTS.map(([id, t]) => (
-            <a key={id} href={'#' + id}>
-              {t}
-            </a>
-          ))}
-        </nav>
-
-        <section id="short" className="pv-short" aria-labelledby="h-short">
+        <section id="short" className="card card-key pv-short" aria-labelledby="h-short">
           <h2 id="h-short">The short version</h2>
           <List
             items={[
@@ -147,140 +124,168 @@ export default function PrivacyPage() {
           />
         </section>
 
-        <section id="stays" className="pv-sec" aria-labelledby="h-stays">
-          <h2 id="h-stays">What stays on your device</h2>
-          <p>
-            The tutor runs on your own computer or phone. These are stored there and are never sent to Cleophis or
-            anyone else:
-          </p>
-          <List items={STAYS} mark="check" />
-          <p className="pv-proof">You can check this yourself: turn off your Wi-Fi and the tutor keeps working.</p>
+        <section id="stays" className="sec" aria-labelledby="h-stays">
+          <div className="sec-h">
+            <h2 id="h-stays">What stays on your device</h2>
+          </div>
+          <div className="sec-b">
+            <p>
+              The tutor runs on your own computer or phone. These are stored there and are never sent to Cleophis or
+              anyone else:
+            </p>
+            <List items={STAYS} mark="check" />
+            <p className="pv-proof">You can check this yourself: turn off your Wi-Fi and the tutor keeps working.</p>
+          </div>
         </section>
 
-        <section id="collect" className="pv-sec" aria-labelledby="h-collect">
-          <h2 id="h-collect">What we collect, and why</h2>
-          <dl className="pv-collect">
-            {COLLECT.map(([what, detail, why]) => (
-              <div key={what}>
-                <dt>{what}</dt>
-                <dd>
-                  <p>{detail}</p>
-                  <p className="pv-why">Why: {why}</p>
-                </dd>
-              </div>
-            ))}
-          </dl>
+        <section id="collect" className="sec" aria-labelledby="h-collect">
+          <div className="sec-h">
+            <h2 id="h-collect">What we collect, and why</h2>
+          </div>
+          <div className="sec-b">
+            <dl className="pv-collect">
+              {COLLECT.map(([what, detail, why]) => (
+                <div key={what}>
+                  <dt>{what}</dt>
+                  <dd>
+                    <p>{detail}</p>
+                    <p className="pv-why">Why: {why}</p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
 
-        <section id="never" className="pv-sec" aria-labelledby="h-never">
-          <h2 id="h-never">What we do not do</h2>
-          <List items={NEVER} mark="no" />
+        <section id="never" className="sec" aria-labelledby="h-never">
+          <div className="sec-h">
+            <h2 id="h-never">What we do not do</h2>
+          </div>
+          <div className="sec-b">
+            <List items={NEVER} mark="no" />
+          </div>
         </section>
 
-        <section id="helpers" className="pv-sec" aria-labelledby="h-helpers">
-          <h2 id="h-helpers">Companies that help us run Cleophis</h2>
-          <p>We share information only with the services we need to operate, and only what each one needs:</p>
-          <ul className="pv-helpers">
-            {HELPERS.map(([name, job]) => (
-              <li key={name}>
-                <strong>{name}</strong>
-                <span>{job}</span>
-              </li>
-            ))}
-          </ul>
-          <p>We may also disclose information if the law requires it.</p>
+        <section id="helpers" className="sec" aria-labelledby="h-helpers">
+          <div className="sec-h">
+            <h2 id="h-helpers">Companies that help us run Cleophis</h2>
+          </div>
+          <div className="sec-b">
+            <p>We share information only with the services we need to operate, and only what each one needs:</p>
+            <ul className="pv-helpers">
+              {HELPERS.map(([name, job]) => (
+                <li key={name}>
+                  <strong>{name}</strong>
+                  <span>{job}</span>
+                </li>
+              ))}
+            </ul>
+            <p>We may also disclose information if the law requires it.</p>
+          </div>
         </section>
 
-        <section id="children" className="pv-sec" aria-labelledby="h-children">
-          <h2 id="h-children">Children</h2>
-          <p>
-            Cleophis accounts are for adults aged 18 or older. Students use the tutor on a family device under a
-            parent’s or guardian’s account, and nothing a student types is sent to us.
-          </p>
-          <p>
-            We do not knowingly collect personal information from children under 13. The feedback board is for adults
-            only. If you believe a child has given us personal information, write to{' '}
-            <a href="mailto:hello@cleophis.com">hello@cleophis.com</a> and we will delete it.
-          </p>
+        <section id="children" className="sec" aria-labelledby="h-children">
+          <div className="sec-h">
+            <h2 id="h-children">Children</h2>
+          </div>
+          <div className="sec-b">
+            <p>
+              Cleophis accounts are for adults aged 18 or older. Students use the tutor on a family device under a
+              parent’s or guardian’s account, and nothing a student types is sent to us.
+            </p>
+            <p>
+              We do not knowingly collect personal information from children under 13. The feedback board is for adults
+              only. If you believe a child has given us personal information, write to{' '}
+              <a href="mailto:hello@cleophis.com">hello@cleophis.com</a> and we will delete it.
+            </p>
+          </div>
         </section>
 
-        <section id="choices" className="pv-sec" aria-labelledby="h-choices">
-          <h2 id="h-choices">Your choices</h2>
-          <List
-            items={[
-              'See and download what the feedback board holds about you, or leave the board, from your account page.',
-              'Change your handle or password from your account page.',
-              'Cancel your subscription from inside the app.',
-              'Delete your whole account by writing to hello@cleophis.com. We delete it as soon as we receive the request. Two things remain: records we must keep by law, such as payment records, and what you posted on the public board, as the board rules explain.',
-              'Ask us what we hold about you, or to correct it, at the same address.',
-            ]}
-          />
+        <section id="choices" className="sec" aria-labelledby="h-choices">
+          <div className="sec-h">
+            <h2 id="h-choices">Your choices</h2>
+          </div>
+          <div className="sec-b">
+            <List
+              items={[
+                'See and download what the feedback board holds about you, or leave the board, from your account page.',
+                'Change your handle or password from your account page.',
+                'Cancel your subscription from inside the app.',
+                'Delete your whole account by writing to hello@cleophis.com. We delete it as soon as we receive the request. Two things remain: records we must keep by law, such as payment records, and what you posted on the public board, as the board rules explain.',
+                'Ask us what we hold about you, or to correct it, at the same address.',
+              ]}
+            />
+          </div>
         </section>
 
-        <section id="safe" className="pv-sec" aria-labelledby="h-safe">
-          <h2 id="h-safe">Keeping it safe</h2>
-          <p>
-            Connections to our services are encrypted. Our database is set up so that each account can read only its
-            own records. No system is perfectly secure; if something goes wrong that affects your information, we will
-            tell you.
-          </p>
+        <section id="safe" className="sec" aria-labelledby="h-safe">
+          <div className="sec-h">
+            <h2 id="h-safe">Keeping it safe</h2>
+          </div>
+          <div className="sec-b">
+            <p>
+              Connections to our services are encrypted. Our database is set up so that each account can read only its
+              own records. No system is perfectly secure; if something goes wrong that affects your information, we will
+              tell you.
+            </p>
+          </div>
         </section>
 
-        <section id="board-rules" className="pv-sec pv-board" aria-labelledby="h-board">
-          <p className="pv-k">Feedback board</p>
-          <h2 id="h-board">Board rules</h2>
-          <p>
-            The board is public by design. It is where families talk to Cleophis and to each other, and what you post
-            is stored on our servers and shown under your handle to other signed-in families. Your email is never
-            shown. Post only what you are happy for the community to see.
-          </p>
-          <ol className="pv-rules">
-            {RULES.map(([rule, detail]) => (
-              <li key={rule}>
-                <p>
-                  <strong>{rule}</strong> {detail}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <h3>What you say stays said</h3>
-          <p>
-            The board is meant to be an honest record, for the community and for us. So posts are not quietly edited
-            or pulled back. Here is what happens instead:
-          </p>
-          <StaysDemo />
-          <h3>How the board is looked after</h3>
-          <List items={MODERATION} />
-          <h3>Your ideas</h3>
-          <p>
-            What you post remains yours. By posting, you allow Cleophis to display it on the board and to use the idea
-            in the product without payment or credit. Please do not post anything you need kept confidential.
-          </p>
+        <section id="board-rules" className="sec" aria-labelledby="h-board">
+          <div className="sec-h">
+            <p className="kick">Feedback board</p>
+            <h2 id="h-board">Board rules</h2>
+          </div>
+          <div className="sec-b">
+            <p>
+              The board is public by design. It is where families talk to Cleophis and to each other, and what you post
+              is stored on our servers and shown under your handle to other signed-in families. Your email is never
+              shown. Post only what you are happy for the community to see.
+            </p>
+            <ol className="pv-rules">
+              {RULES.map(([rule, detail], i) => (
+                <li key={rule}>
+                  <span className="num" aria-hidden="true">{i + 1}</span>
+                  <p>
+                    <strong>{rule}</strong> {detail}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <h3>What you say stays said</h3>
+            <p>
+              The board is meant to be an honest record, for the community and for us. So posts are not quietly edited
+              or pulled back. Here is what happens instead:
+            </p>
+            <StaysDemo />
+            <h3>How the board is looked after</h3>
+            <List items={MODERATION} />
+            <h3>Your ideas</h3>
+            <p>
+              What you post remains yours. By posting, you allow Cleophis to display it on the board and to use the idea
+              in the product without payment or credit. Please do not post anything you need kept confidential.
+            </p>
+          </div>
         </section>
 
-        <section id="contact" className="pv-sec" aria-labelledby="h-contact">
-          <h2 id="h-contact">Changes and contact</h2>
-          <p>
-            If we change this page in a way that matters, we will say so here and update the date at the top before
-            the change takes effect.
-          </p>
-          <p>
-            Questions reach a person at <a href="mailto:hello@cleophis.com">hello@cleophis.com</a>. Cleophis is
-            operated by Cleophis Inc., a Delaware corporation.
-          </p>
+        <section id="contact" className="sec" aria-labelledby="h-contact">
+          <div className="sec-h">
+            <h2 id="h-contact">Changes and contact</h2>
+          </div>
+          <div className="sec-b">
+            <p>
+              If we change this page in a way that matters, we will say so here and update the date at the top before
+              the change takes effect.
+            </p>
+            <p>
+              Questions reach a person at <a href="mailto:hello@cleophis.com">hello@cleophis.com</a>. Cleophis is
+              operated by Cleophis Inc., a Delaware corporation.
+            </p>
+          </div>
         </section>
       </main>
 
-      <footer className="pv-foot">
-        <nav aria-label="Footer">
-          {LINKS.map(([t, h]) => (
-            <a key={h} href={h}>
-              {t}
-            </a>
-          ))}
-        </nav>
-        <p>© 2026 Cleophis. What your student types in the app never leaves the device.</p>
-      </footer>
+      <SiteFooter>© 2026 Cleophis. What your student types in the app never leaves the device.</SiteFooter>
     </div>
   );
 }

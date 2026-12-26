@@ -1,6 +1,7 @@
-import '../fonts.css';
 import './investors.css';
-import BrandMark from '../../components/BrandMark';
+import SiteFooter from '../../components/SiteFooter';
+import SiteHeader from '../../components/SiteHeader';
+import Plate from '../../components/Plate';
 
 export const metadata = {
   title: 'For investors · Cleophis',
@@ -55,22 +56,20 @@ const TRACTION = [
   { title: 'Growth', desc: 'Launching first paying cohort, targeting a 100% doubling cadence from initial adopters.' },
 ];
 
-const FOOT = [
-  ['Download', '/download'],
-  ['How it works', '/how-it-works'],
-  ['Feedback', '/feedback'],
-  ['Privacy', '/privacy'],
-  ['For co-ops', '/co-ops'],
-  ['For investors', '/investors'],
-  ['Have a code?', '/download#code'],
-  ['Contact: hello@cleophis.com', 'mailto:hello@cleophis.com'],
+const SECTIONS = [
+  ['Product', '/'],
+  ['Problem', '#problem'],
+  ['Solution', '#solution'],
+  ['Market', '#market'],
+  ['Team', '#team'],
+  ['Traction', '#traction'],
 ];
 
 function Cards({ items, min = 260 }) {
   return (
     <div className="iv-cards" style={{ '--min': min + 'px' }}>
       {items.map((c) => (
-        <div key={c.title} className="iv-card">
+        <div key={c.title} className="card">
           {c.big && <span className="iv-big">{c.big}</span>}
           <h3>{c.title}</h3>
           <p>{c.desc}</p>
@@ -82,11 +81,11 @@ function Cards({ items, min = 260 }) {
 
 function Buttons() {
   return (
-    <div className="iv-actions">
-      <a href={DECK} className="iv-btn">
+    <div className="acts">
+      <a href={DECK} className="btn">
         Request the investor deck <span aria-hidden="true">→</span>
       </a>
-      <a href="/" className="iv-btn2">
+      <a href="/" className="btn btn-line">
         Visit the product site
       </a>
     </div>
@@ -95,99 +94,73 @@ function Buttons() {
 
 export default function InvestorsPage() {
   return (
-    <div id="top" className="iv">
-      <header className="iv-top">
-        <a className="iv-brand" href="/">
-          <BrandMark />
-          <span>Cleophis</span>
-        </a>
-        <nav aria-label="Main" className="iv-nav">
-          <a href="/">Product</a>
-          <a href="#problem">Problem</a>
-          <a href="#solution">Solution</a>
-          <a href="#market">Market</a>
-          <a href="#team">Team</a>
-          <a href="#traction">Traction</a>
-          <a href={DECK} className="iv-navbtn">
-            Request the deck
-          </a>
-        </nav>
-      </header>
+    <div id="top" className="site iv">
+      <SiteHeader items={SECTIONS} action={['Request the deck', DECK]} />
 
-      <section className="iv-hero">
-        <img className="iv-plate" src="/home/plate.svg" alt="" width="420" height="460" />
-        <div className="iv-wrap">
-          <p className="iv-k">For investors</p>
-          <h1>An offline algebra tutor for homeschool teens. $10 a month.</h1>
-          <p className="iv-lede">
-            Cleophis replaces a fragmented patchwork of workbooks and apps with a{' '}
-            <strong>single, on-device AI tutor</strong>: structured, kid-safe tutoring that works even in airplane mode.
-          </p>
-          <Buttons />
-        </div>
-      </section>
+      <main id="content" tabIndex={-1}>
+        <section className="iv-hero">
+          <div className="hero">
+            <p className="kick">For investors</p>
+            <h1 className="hero-l">An offline algebra tutor for homeschool teens. $10 a month.</h1>
+            <p className="lede">
+              Cleophis replaces a fragmented patchwork of workbooks and apps with a{' '}
+              <strong>single, on-device AI tutor</strong>: structured, kid-safe tutoring that works even in airplane mode.
+            </p>
+            <Buttons />
+          </div>
+          <Plate />
+        </section>
 
-      <section aria-label="Key numbers" className="iv-stats">
-        <div className="iv-wrap iv-stats-grid">
+        <section aria-label="Key numbers" className="iv-stats">
           {STATS.map(([n, label]) => (
             <div key={label}>
               <span className="iv-n">{n}</span>
               <span className="iv-l">{label}</span>
             </div>
           ))}
-        </div>
-      </section>
+        </section>
 
-      <section id="problem" className="iv-sec">
-        <div className="iv-wrap iv-narrow">
-          <p className="iv-k">Problem</p>
+        <section id="problem">
+          <h2 className="kick">Problem</h2>
           <p className="iv-statement">
             Parents of <em>39 million</em> students already spend up to <em>$16 billion</em> a year on a fragmented DIY
             patchwork of workbooks and apps, compensating for human tutors they can’t afford and cloud AI tools they
             don’t trust with their kids’ data.
           </p>
-        </div>
-      </section>
+        </section>
 
-      <section id="solution" className="iv-sec">
-        <div className="iv-wrap">
-          <p className="iv-k">Solution</p>
+        <section id="solution">
+          <h2 className="kick">Solution</h2>
           <p className="iv-statement">
             Cleophis replaces that fragmented patchwork with a single, on-device AI tutor, giving students structured,
             kid-safe tutoring starting at $10 a month per family.
           </p>
           <Cards items={SOLUTION_CARDS} />
-        </div>
-      </section>
+        </section>
 
-      <section id="market" className="iv-sec iv-band">
-        <div className="iv-wrap iv-narrow">
-          <p className="iv-k">Market</p>
+        <section id="market" className="iv-band">
+          <h2 className="kick">Market</h2>
           <p className="iv-statement">
             We are starting with grades 6–12 homeschoolers, a <em>$100M+</em> DIY market, before expanding into the
             broader <em>$16 billion</em> K–12 DIY market.
           </p>
-        </div>
-      </section>
+        </section>
 
-      <section id="how" className="iv-sec">
-        <div className="iv-wrap">
-          <p className="iv-k">How it works</p>
+        <section id="how">
+          <p className="kick">How it works</p>
           <h2>Private math tutoring directly on the student’s device, even in airplane mode.</h2>
           <Cards items={HOW} min={320} />
-        </div>
-      </section>
+        </section>
 
-      <section id="gtm" className="iv-sec iv-band">
-        <div className="iv-wrap">
-          <p className="iv-k">Go-to-market strategy</p>
+        <section id="gtm" className="iv-band">
+          <p className="kick">Go-to-market strategy</p>
           <h2>Start with homeschool families, then scale.</h2>
           <p className="iv-sub">
             We start with grades 6–12 homeschool families and co-ops, then scale into the $16B K–12 DIY market.
           </p>
-          <ol className="iv-gtm">
+          <ol className="iv-cards">
             {GTM.map((g) => (
-              <li key={g.phase}>
+              <li key={g.phase} className="card">
                 <span className="iv-phase">
                   {g.phase} · {g.when}
                 </span>
@@ -196,12 +169,10 @@ export default function InvestorsPage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
 
-      <section id="competition" className="iv-sec">
-        <div className="iv-wrap">
-          <p className="iv-k">Competition</p>
+        <section id="competition">
+          <p className="kick">Competition</p>
           <h2>Parents want private, distraction-free tutoring their kids can use anywhere.</h2>
           <div className="iv-table" role="region" aria-label="Comparison table" tabIndex={0}>
             <table>
@@ -229,47 +200,32 @@ export default function InvestorsPage() {
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="team" className="iv-sec iv-band">
-        <div className="iv-wrap">
-          <p className="iv-k">Team</p>
+        <section id="team" className="iv-band">
+          <p className="kick">Team</p>
           <h2>Patrick Jackson, Founder. The teacher and the builder are the same person.</h2>
           <Cards items={TEAM} />
-        </div>
-      </section>
+        </section>
 
-      <section id="traction" className="iv-sec">
-        <div className="iv-wrap">
-          <p className="iv-k">Traction</p>
+        <section id="traction">
+          <p className="kick">Traction</p>
           <h2>A working offline math tutor on Windows and 4 GB Android phones, ready for beta testing.</h2>
           <Cards items={TRACTION} />
-        </div>
-      </section>
+        </section>
 
-      <section id="contact" className="iv-sec iv-close">
-        <div className="iv-wrap iv-narrow">
-          <p className="iv-k">Contact</p>
+        <section id="contact" className="iv-close">
+          <p className="kick">Contact</p>
           <h2>An algebra tutor for every family priced out of one.</h2>
           <p className="iv-sub">Join us in bringing private, on-device tutoring to the families priced out of it.</p>
           <Buttons />
           <p className="iv-sign">
             Patrick Jackson, Founder &amp; System Architect · <a href="mailto:invest@cleophis.com">invest@cleophis.com</a>
           </p>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <footer className="iv-foot">
-        <nav aria-label="Footer">
-          {FOOT.map(([t, h]) => (
-            <a key={h} href={h}>
-              {t}
-            </a>
-          ))}
-        </nav>
-        <p>Downloaded, not streamed. © 2026 Cleophis. All rights reserved.</p>
-      </footer>
+      <SiteFooter>Downloaded, not streamed. © 2026 Cleophis. All rights reserved.</SiteFooter>
     </div>
   );
 }
