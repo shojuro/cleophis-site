@@ -139,8 +139,20 @@ function build() {
   SIG = { path: od, a: SY - 20, b: SY + 50 };
   // 4. the second neuron's axon runs down, with dendritic branches out to each benefit, alternating sides
   const gT = G();
-  const trunk = wline(SX, SY + 10, SX, TRUNK_END, narrow ? 4 : 9, R, 30);
-  trees.push({ t: tree(gT, trunk, 2.8, 2.0, 0, R, INK, false), a: SY, b: TRUNK_END });
+  // below the last benefit it swings into the gap between the founder's story and the questions, and runs down there
+  const items = [...tail.querySelectorAll('.pr li')].map(rel), lastLi = items[items.length - 1];
+  const fo = tail.querySelector('.founder'), qu = tail.querySelector('.faq');
+  let RX = SX;
+  if (narrow || !fo || !qu) trees.push({ t: tree(gT, wline(SX, SY + 10, SX, TRUNK_END, 4, R, 30), 2.8, 2.0, 0, R, INK, false), a: SY, b: TRUNK_END });
+  else {
+    const f = rel(fo), q = rel(qu), yA = lastLi.y + lastLi.h, yB = Math.max(yA + 90, f.y - 16);
+    RX = Math.round((f.x + f.w + q.x) / 2);
+    trees.push({ t: tree(gT, wline(SX, SY + 10, SX, yA, 9, R, 30), 2.8, 2.6, 0, R, INK, false), a: SY, b: yA });
+    const bow = [], h = (yB - yA) * .8;   // an S-curve that leaves and arrives vertically
+    for (let i = 0; i <= 28; i++) { const t = i / 28, u = 1 - t; bow.push([SX * (u ** 3 + 3 * u * u * t) + RX * (3 * u * t * t + t ** 3) + Math.sin(t * 17) * 2.5 * Math.sin(Math.PI * t), yA * u ** 3 + 3 * (yA + h) * u * u * t + 3 * (yB - h) * u * t * t + yB * t ** 3]); }
+    trees.push({ t: tree(gT, bow, 2.6, 2.3, 1, R, INK, true, .7), a: yA, b: yB });
+    trees.push({ t: tree(gT, wline(RX, yB, RX, TRUNK_END, 7, R, 30), 2.3, 2.0, 0, R, INK, false), a: yB, b: TRUNK_END });
+  }
   [...tail.querySelectorAll('.pr li')].forEach((li, i) => {
     const r = rel(li), right = !narrow && (i % 2 === 1);
     const ex = narrow ? r.x + 6 : (right ? r.x + 6 : r.x + r.w - 6), ey = r.y + r.h / 2;
@@ -154,7 +166,7 @@ function build() {
   const gF = G();
   links.forEach((l, k) => {
     const ex = l.x + l.w / 2, ey = l.y + 2;
-    const pts = wline(SX, TRUNK_END, ex, ey, 10, R, 22);
+    const pts = wline(RX, TRUNK_END, ex, ey, 10, R, 22);
     trees.push({ t: tree(gF, pts, 2.0, .9, 1, R, INK), a: TRUNK_END - 20 + k * 6, b: TRUNK_END + 150 + k * 6 });
     reveals.push({ el: bouton(gF, ex, ey, 2.6, INK), y: TRUNK_END + 150 + k * 6 });
   });
