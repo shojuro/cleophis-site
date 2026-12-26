@@ -633,7 +633,7 @@ def hand_price():
 def bg_neuron(seed, s, color, op):
     return ('<svg aria-hidden="true" width="300" height="320" viewBox="0 0 300 320">%s</svg>' % neuron(150, 190, s, seed, color, op, spines=False))
 # kept to the margins and the open space right of the price, clear of anything people read
-BACK = [(38, 3, .8), (84, 8, .8), (-11, 26, .85), (88, 30, .95), (44, 22, .6), (91, 54, .85), (-10, 58, .8), (90, 78, .75), (-8, 84, .7)]
+BACK = [(38, 3, .8), (84, 8, .8), (-11, 26, .85), (88, 30, .95), (-12, 44, .7), (91, 54, .85), (-10, 58, .8), (90, 78, .75), (-8, 84, .7)]
 FRONT = [(-14, 8, 1.1), (92, 42, 1.2), (-13, 72, 1.1)]
 back_html = ''.join('<div class="bn" style="left:%d%%;top:%d%%;transform:scale(%.2f)">%s</div>' % (x, y, sc, bg_neuron(300 + i, 0.9, SEPIA, 0.5)) for i, (x, y, sc) in enumerate(BACK))
 front_html = ''.join('<div class="bn" style="left:%d%%;top:%d%%;transform:scale(%.2f)">%s</div>' % (x, y, sc, bg_neuron(400 + i, 1.0, SEPIA, 0.55)) for i, (x, y, sc) in enumerate(FRONT))
@@ -696,7 +696,7 @@ CSS2 = """
 .lower{display:grid;grid-template-columns:var(--ca,440px) minmax(0,1fr);gap:0 120px;align-items:start;margin-top:112px;padding-left:var(--pl,96px)}
 .lower>*{margin-top:0!important;max-width:none!important}
 .found .frame{position:absolute;inset:0;width:100%%;height:100%%;overflow:visible;pointer-events:none}
-.found .frame rect{fill:none;stroke:%(lap)s;stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:0}
+.found .frame rect{width:calc(100%% - 2px);height:calc(100%% - 2px);fill:none;stroke:%(lap)s;stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:0}
 .hp{display:block;flex:none}
 .foot{position:relative;z-index:2;padding:150px max(6vw,20px) 64px;display:flex;flex-direction:column;align-items:center;gap:40px;border:0}
 .fl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 32px}

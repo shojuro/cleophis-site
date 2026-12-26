@@ -159,7 +159,7 @@ h1{font-size:clamp(42px,12vw,54px);line-height:1.0}
 .bgn svg{width:100%%;height:100%%}
 .found{position:relative;margin:24px 0 0;padding:20px;background:var(--c-card);border-radius:var(--r-card);box-shadow:var(--shadow-card)}
 .found .frame{position:absolute;inset:0;width:100%%;height:100%%;overflow:visible;pointer-events:none}
-.found .frame rect{fill:none;stroke:var(--lap);stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:0}
+.found .frame rect{width:calc(100%% - 2px);height:calc(100%% - 2px);fill:none;stroke:var(--lap);stroke-width:1.6;stroke-dasharray:1 1;stroke-dashoffset:0}
 .found-k{font:600 20px/1.2 %(serif)s;color:var(--lap)}
 .found p{margin:8px 0 0;font-size:16px}
 .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:8px 0 2px;font-family:%(serif)s}
