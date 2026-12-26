@@ -1,0 +1,39 @@
+/* Shared design values for every page. Change a value here, not in a page's own stylesheet. */
+:root{
+  /* surfaces, from lowest to highest */
+  --c-desk:#D7BB87;--c-ground:#E8D3A8;--c-card:#F1E1BD;--c-paper:#FBF4E2;
+  --c-ink:#1C1814;--c-ink2:#3B332B;--c-muted:#5A4D3F;
+  --c-lapis:#123C69;--c-lapis-deep:#0C2C4F;--c-cream:#F3E6C8;
+  --c-oxblood:#7E2A2E;--c-gold:#E8C98A;
+  /* sepia is for lines only: as text on parchment it is too faint, so text uses sepia-text */
+  --c-sepia:#8A6136;--c-sepia-text:#6E4C28;
+  --c-rule:rgba(138,97,54,.38);--c-field:#7D6C50;
+
+  --f-display:'Cormorant Garamond','Cormorant Fallback',Georgia,serif;
+  --f-serif:'Source Serif 4','Source Serif Fallback',Georgia,serif;
+  --f-sans:'Source Sans 3','Source Sans Fallback',system-ui,sans-serif;
+
+  --t-14:14px;--t-16:16px;--t-17:17px;--t-20:20px;--t-26:26px;--t-34:34px;--t-46:46px;--t-64:64px;--t-80:80px;
+  --lh-tight:1.05;--lh-snug:1.2;--lh-text:1.6;--measure:72ch;
+
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:72px;--s-9:112px;
+
+  --r-control:4px;--r-card:6px;--r-tag:999px;
+  --h-control:52px;--h-control-sm:44px;--header:64px;
+
+  --shadow-card:0 1px 2px rgba(60,40,20,.12),0 12px 26px -20px rgba(60,40,20,.5);
+  --shadow-lift:0 2px 4px rgba(60,40,20,.14),0 20px 38px -22px rgba(60,40,20,.6);
+
+  --d-press:160ms;--d-lift:220ms;--d-enter:400ms;--ease:cubic-bezier(.2,.7,.2,1);
+
+  --page:1248px;--gutter:max(20px,calc(50vw - var(--page) / 2));
+}
+@media (min-width:860px){:root{--header:72px;--gutter:max(32px,calc(50vw - var(--page) / 2))}}
+
+/* Stand-ins sized to match the real fonts, so text does not move when they arrive.
+   Measured in Chrome against each font file; re-measure if a font file changes. */
+@font-face{font-family:'Cormorant Fallback';src:local('Times New Roman'),local('Tinos'),local('Liberation Serif');size-adjust:97.42%;ascent-override:94.44%;descent-override:29.77%;line-gap-override:0%}
+@font-face{font-family:'Source Sans Fallback';font-weight:400;src:local('Arial'),local('Liberation Sans'),local('Roboto');size-adjust:93.48%;ascent-override:109.11%;descent-override:42.79%;line-gap-override:0%}
+@font-face{font-family:'Source Sans Fallback';font-weight:600;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Roboto Bold');size-adjust:89.09%;ascent-override:114.49%;descent-override:44.9%;line-gap-override:0%}
+@font-face{font-family:'Source Serif Fallback';font-weight:400;src:local('Georgia');size-adjust:107.75%;ascent-override:96.52%;descent-override:31.55%;line-gap-override:0%}
+@font-face{font-family:'Source Serif Fallback';font-weight:600;src:local('Georgia Bold'),local('Georgia');size-adjust:93.71%;ascent-override:110.98%;descent-override:36.28%;line-gap-override:0%}

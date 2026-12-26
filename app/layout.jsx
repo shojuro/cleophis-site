@@ -1,3 +1,5 @@
+import './tokens.css';
+import './ui.css';
 import { Inter, Source_Serif_4 } from 'next/font/google';
 
 const sans = Inter({
