@@ -225,7 +225,7 @@ def cover(title, subj, num, bg, w, faded=False, style=''):
             + inner + '</div></div>')
 
 ALG = ('Algebra I', 'Mathematics', 'No. 01', OX)
-HIS = ('US History: The Civil War', 'History', 'No. 02', LAPIS)
+HIS = ('US History: The Civil War', 'History', 'Coming soon', LAPIS)
 SOON = [('Pre-Algebra', 'Coming soon', '', CLOTH_BROWN), ('Geometry', 'Coming soon', '', CLOTH_DARK),
         ('SAT Math', 'Coming soon', '', LAPIS), ('English', 'Coming soon', '', OX)]
 

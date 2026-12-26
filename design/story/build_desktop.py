@@ -105,8 +105,9 @@ def keyboard_svg():
 
 def laptop_html():
     W, H = 384, 240
-    covers = (cover(*ALG, w=78, style='margin-right:12px') + cover(*HIS, w=78, style='margin-right:12px')
-              + '<div style="width:78px;height:109px;border:1px solid #6E5A40;border-radius:2px 3px 3px 2px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:%s;font-size:11px;color:#C9B48E">Pre-Algebra</div>' % SERIF)
+    # only subjects people can use now get a bound book; the rest are outlines
+    ghost = lambda t: '<div style="flex:none;box-sizing:border-box;width:78px;height:109px;margin-right:12px;border:1px solid #6E5A40;border-radius:2px 3px 3px 2px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:%s;font-size:11px;line-height:1.3;color:#C9B48E">%s</div>' % (SERIF, t)
+    covers = cover(*ALG, w=78, style='margin-right:12px') + ghost('Pre-Algebra') + ghost('US History')
     app = ('<div id="app" style="position:absolute;inset:0;opacity:0">'
            '<div style="height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #2A3240">'
            '<span style="font-family:%s;font-weight:600;font-size:13px;color:%s">Cleophis</span>'
@@ -188,6 +189,7 @@ def book3d(b, w, d):
     h = round(w * 1.4)
     title, cloth = b[0], b[3]
     fs = max(9, round(d * 0.4))
+    title = title.split(':')[0]   # the long title does not fit a spine
     faces = [
         '<div class="f fr" style="transform:translateZ(%.1fpx)">%s</div>' % (d / 2, scaled_cover(b, w)),
         '<div class="f bk" style="background:linear-gradient(210deg, %s, %s 45%%, %s);transform:rotateY(180deg) translateZ(%.1fpx)"></div>' % (shade(cloth, .1), cloth, shade(cloth, -.25), d / 2),
