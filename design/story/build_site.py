@@ -222,7 +222,7 @@ FAQ_CSS = '''
 # Which story shows. The phone story is laid out as an ordinary page, so it is also what people get
 # when scripts are off (scripting:none) or never arrive (html.no-story, set in app/page.jsx).
 WIDE = '(min-width:1000px) and (min-aspect-ratio:5/4)'
-FALLBACK = '%(on)s.home-d,%(on)s.lnk.only-d{display:none!important}%(on)s.home-m{display:block!important;max-width:760px;margin:0 auto!important}%(on)s.lnk.only-m{display:inline-flex!important}'
+FALLBACK = '%(on)s.home-d,%(on)s.lnk.only-d{display:none!important}%(on)s.home-m{display:block!important;max-width:760px;margin:0 auto!important}%(on)s.lnk.only-m{display:inline-flex!important}%(on)s#m-nmc{r:330px}%(on)s#m-fmc{r:380px}%(on)s#m-app{opacity:1!important}'
 SWITCH = '''
 html:has(.home){background:var(--c-ground);scroll-padding-top:calc(var(--header) + 16px)}
 html:has(.home) body{margin:0;background:var(--c-ground)}
